@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import * as XLSX from "xlsx";
 import { PinGate } from "@/components/tekron/PinGate";
+import { CyberHero3D } from "@/components/tekron/CyberHero3D";
 
 type Tab = "overview" | "import" | "feeders" | "inspection" | "devices" | "backups";
 
@@ -82,8 +83,11 @@ export function MainControllerClient({ initialAuthenticated }: { initialAuthenti
     return (
       <PinGate
         title="Main Hub & Controller"
-        subtitle="Admin portal: Excel import, Tag-Feeder PINs, inspection, backups & live device map."
-        accentClass="bg-blue-600 hover:bg-blue-500"
+        subtitle="Command center: Excel bulk import, Tag-Feeder PINs, inspection desk, backups & live device map."
+        accentClass="bg-cyan-500 hover:bg-cyan-400 text-slate-950"
+        accentHex="#00f0ff"
+        modelKind="core"
+        badgeText="TEKRON 3.0 • COMMAND HUB"
         onSuccess={() => setAuthed(true)}
       />
     );
@@ -229,29 +233,31 @@ export function MainControllerClient({ initialAuthenticated }: { initialAuthenti
   const mapsKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      <header className="border-b border-slate-800 bg-slate-900/90 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+    <div className="cyber-bg min-h-screen text-slate-100">
+      <header className="border-b border-cyan-500/20 bg-slate-950/75 backdrop-blur-md px-6 py-4 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-20">
         <div>
-          <div className="text-xs font-bold uppercase tracking-widest text-blue-400">Tekron 3.0 &bull; 6th Site</div>
-          <h1 className="text-xl font-bold">Main Hub &amp; Controller</h1>
+          <div className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-400">
+            TEKRON 3.0 &bull; 6TH SITE &bull; ADMIN COMMAND
+          </div>
+          <h1 className="text-xl font-black tracking-tight text-white">Main Hub &amp; Controller</h1>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={loadAll} className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium hover:bg-slate-800">
-            Refresh
+          <button onClick={loadAll} className="rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3 py-1.5 font-mono text-xs font-bold text-cyan-300 hover:bg-cyan-500/20 transition">
+            SYNC
           </button>
-          <button onClick={logout} className="rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-medium hover:bg-slate-700">
-            Lock
+          <button onClick={logout} className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 font-mono text-xs font-bold text-slate-300 hover:bg-slate-800 transition">
+            LOCK
           </button>
         </div>
       </header>
 
-      <nav className="border-b border-slate-800 bg-slate-900/40 px-6 flex gap-1 overflow-x-auto">
+      <nav className="border-b border-slate-800/80 bg-slate-900/50 backdrop-blur px-6 flex gap-1 overflow-x-auto">
         {tabs.map((t) => (
           <button
             key={t.id}
             onClick={() => setTab(t.id)}
-            className={`px-4 py-3 text-sm font-medium border-b-2 transition whitespace-nowrap ${
-              tab === t.id ? "border-blue-500 text-white" : "border-transparent text-slate-400 hover:text-slate-200"
+            className={`px-4 py-3 font-mono text-xs font-bold uppercase tracking-wider border-b-2 transition whitespace-nowrap ${
+              tab === t.id ? "border-cyan-400 text-cyan-300" : "border-transparent text-slate-400 hover:text-slate-200"
             }`}
           >
             {t.label}
@@ -261,33 +267,49 @@ export function MainControllerClient({ initialAuthenticated }: { initialAuthenti
 
       <main className="mx-auto max-w-6xl p-6 space-y-6">
         {notice && (
-          <div className="rounded-lg border border-blue-500/30 bg-blue-500/10 px-4 py-2.5 text-sm text-blue-200 flex justify-between items-center">
+          <div className="rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-4 py-2.5 text-sm text-cyan-100 flex justify-between items-center">
             <span>{notice}</span>
-            <button onClick={() => setNotice(null)} className="text-xs text-blue-400 hover:underline">Dismiss</button>
+            <button onClick={() => setNotice(null)} className="font-mono text-xs text-cyan-300 hover:underline">DISMISS</button>
           </div>
         )}
 
         {tab === "overview" && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
-              <div className="text-xs text-slate-400 uppercase">Enrollments</div>
-              <div className="mt-1 text-3xl font-bold font-mono">{enrollments.length}</div>
-            </div>
-            <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
-              <div className="text-xs text-slate-400 uppercase">Inspection Passed</div>
-              <div className="mt-1 text-3xl font-bold font-mono text-emerald-400">
-                {enrollments.filter((e) => e.inspection === "passed").length}
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-5 items-stretch">
+            <div className="lg:col-span-3 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="cyber-card p-5">
+                <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">Enrollments</div>
+                <div className="mt-2 text-4xl font-black font-mono text-white tabular-nums">{enrollments.length}</div>
+                <div className="mt-2 text-xs text-slate-400">Synced across 5 arenas</div>
+              </div>
+              <div className="cyber-card p-5">
+                <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">Inspection Passed</div>
+                <div className="mt-2 text-4xl font-black font-mono text-emerald-400 tabular-nums">
+                  {enrollments.filter((e) => e.inspection === "passed").length}
+                </div>
+                <div className="mt-2 text-xs text-slate-400">Cleared for gate entry</div>
+              </div>
+              <div className="cyber-card p-5">
+                <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">Active Feeder PINs</div>
+                <div className="mt-2 text-4xl font-black font-mono text-teal-300 tabular-nums">
+                  {pins.filter((p) => p.active).length}
+                </div>
+                <div className="mt-2 text-xs text-slate-400">Parallel tag desks online</div>
+              </div>
+              <div className="cyber-card p-5">
+                <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">IoT Nodes</div>
+                <div className="mt-2 text-4xl font-black font-mono text-cyan-300 tabular-nums">{devices.length}</div>
+                <div className="mt-2 text-xs text-slate-400">ESP32 readers &amp; sensors</div>
               </div>
             </div>
-            <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
-              <div className="text-xs text-slate-400 uppercase">Active Tag-Feeder PINs</div>
-              <div className="mt-1 text-3xl font-bold font-mono text-teal-400">
-                {pins.filter((p) => p.active).length}
-              </div>
-            </div>
-            <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
-              <div className="text-xs text-slate-400 uppercase">IoT Devices</div>
-              <div className="mt-1 text-3xl font-bold font-mono text-amber-400">{devices.length}</div>
+            <div className="lg:col-span-2">
+              <CyberHero3D
+                kind="core"
+                accent="#00f0ff"
+                secondary="#8b5cf6"
+                label="COMMAND CORE • 3D"
+                sublabel="ALL 8 NODES SYNCHRONIZED"
+                height={215}
+              />
             </div>
           </div>
         )}
