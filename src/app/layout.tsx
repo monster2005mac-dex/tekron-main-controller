@@ -1,15 +1,35 @@
 import type { Metadata } from "next";
+import { Press_Start_2P, Orbitron, Share_Tech_Mono } from "next/font/google";
 import "./globals.css";
+
+const pixelFont = Press_Start_2P({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--font-pixel",
+});
+
+const displayFont = Orbitron({
+  subsets: ["latin"],
+  variable: "--font-display",
+});
+
+const monoFont = Share_Tech_Mono({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--font-mono",
+});
 
 export const metadata: Metadata = {
   title: "Tekron 3.0 — Main Hub & Controller",
-  description: "Admin controller for Excel import, Tag-Feeder PINs, inspection, backups, and live device map.",
+  description: "Admin command desk for Excel import, Tag-Feeder PINs, inspection, backups & device map.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className="antialiased min-h-screen bg-slate-950 text-slate-100">{children}</body>
+    <html lang="en" className={`${pixelFont.variable} ${displayFont.variable} ${monoFont.variable}`}>
+      <body className="antialiased min-h-screen bg-[#09061a] text-[#f3f0ff] font-terminal">
+        {children}
+      </body>
     </html>
   );
 }
