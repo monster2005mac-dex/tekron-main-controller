@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import * as XLSX from "xlsx";
 import { PinGate } from "@/components/tekron/PinGate";
-import { CyberHero3D } from "@/components/tekron/CyberHero3D";
+import { PixelGuideWidget } from "@/components/tekron/PixelGuideWidget";
 
 type Tab = "overview" | "import" | "feeders" | "inspection" | "devices" | "backups";
 
@@ -234,30 +234,32 @@ export function MainControllerClient({ initialAuthenticated }: { initialAuthenti
 
   return (
     <div className="cyber-bg min-h-screen text-slate-100">
-      <header className="border-b border-cyan-500/20 bg-slate-950/75 backdrop-blur-md px-6 py-4 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-20">
+      <header className="border-b-2 border-purple-500/50 bg-[#0d0a24]/92 backdrop-blur-md px-6 py-4 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-20">
         <div>
-          <div className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-400">
-            TEKRON 3.0 &bull; 6TH SITE &bull; ADMIN COMMAND
+          <div className="font-terminal text-[10px] uppercase tracking-[0.22em] text-cyan-300">
+            &gt; TEKRON 3.0 // SYSTEM_VERSION_3.0 &lt;
           </div>
-          <h1 className="text-xl font-black tracking-tight text-white">Main Hub &amp; Controller</h1>
+          <h1 className="font-pixel text-base sm:text-lg text-[#f5f2ff] mt-1">
+            MAIN <span className="text-[#8b5cf6]">HUB</span>
+          </h1>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={loadAll} className="rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3 py-1.5 font-mono text-xs font-bold text-cyan-300 hover:bg-cyan-500/20 transition">
+          <button onClick={loadAll} className="rounded border-2 border-purple-400/60 bg-purple-950/60 px-3 py-1.5 font-pixel text-[9px] text-purple-100 hover:bg-purple-800/70 transition cursor-pointer">
             SYNC
           </button>
-          <button onClick={logout} className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 font-mono text-xs font-bold text-slate-300 hover:bg-slate-800 transition">
+          <button onClick={logout} className="rounded border-2 border-slate-500/60 bg-slate-900/80 px-3 py-1.5 font-pixel text-[9px] text-slate-200 hover:bg-slate-800 transition cursor-pointer">
             LOCK
           </button>
         </div>
       </header>
 
-      <nav className="border-b border-slate-800/80 bg-slate-900/50 backdrop-blur px-6 flex gap-1 overflow-x-auto">
+      <nav className="border-b-2 border-purple-500/30 bg-[#09061a]/85 backdrop-blur px-6 flex gap-1 overflow-x-auto">
         {tabs.map((t) => (
           <button
             key={t.id}
             onClick={() => setTab(t.id)}
-            className={`px-4 py-3 font-mono text-xs font-bold uppercase tracking-wider border-b-2 transition whitespace-nowrap ${
-              tab === t.id ? "border-cyan-400 text-cyan-300" : "border-transparent text-slate-400 hover:text-slate-200"
+            className={`px-4 py-3 font-terminal text-xs uppercase tracking-[0.16em] border-b-2 transition whitespace-nowrap cursor-pointer ${
+              tab === t.id ? "border-[#8b5cf6] text-cyan-300 bg-purple-950/35" : "border-transparent text-violet-300/70 hover:text-white"
             }`}
           >
             {t.label}
@@ -265,51 +267,81 @@ export function MainControllerClient({ initialAuthenticated }: { initialAuthenti
         ))}
       </nav>
 
-      <main className="mx-auto max-w-6xl p-6 space-y-6">
+      <main className="mx-auto max-w-6xl p-6 pb-24 space-y-6">
         {notice && (
-          <div className="rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-4 py-2.5 text-sm text-cyan-100 flex justify-between items-center">
-            <span>{notice}</span>
-            <button onClick={() => setNotice(null)} className="font-mono text-xs text-cyan-300 hover:underline">DISMISS</button>
+          <div className="rounded-lg border-2 border-cyan-400/50 bg-[#0d0a24]/92 px-4 py-2.5 font-terminal text-sm text-cyan-100 flex justify-between items-center">
+            <span>&gt; {notice}</span>
+            <button onClick={() => setNotice(null)} className="font-pixel text-[9px] text-cyan-300 hover:underline cursor-pointer">OK</button>
           </div>
         )}
 
         {tab === "overview" && (
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-5 items-stretch">
-            <div className="lg:col-span-3 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-5">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="cyber-card p-5">
-                <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">Enrollments</div>
-                <div className="mt-2 text-4xl font-black font-mono text-white tabular-nums">{enrollments.length}</div>
-                <div className="mt-2 text-xs text-slate-400">Synced across 5 arenas</div>
+                <div className="font-terminal text-[10px] uppercase tracking-[0.18em] text-purple-300">ENROLLMENTS</div>
+                <div className="mt-2 font-pixel text-2xl sm:text-3xl text-white tabular-nums">{String(enrollments.length).padStart(2, "0")}</div>
+                <div className="mt-2 font-terminal text-xs text-violet-300/75">5 arenas synced</div>
               </div>
               <div className="cyber-card p-5">
-                <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">Inspection Passed</div>
-                <div className="mt-2 text-4xl font-black font-mono text-emerald-400 tabular-nums">
-                  {enrollments.filter((e) => e.inspection === "passed").length}
+                <div className="font-terminal text-[10px] uppercase tracking-[0.18em] text-emerald-300">INSPECTED</div>
+                <div className="mt-2 font-pixel text-2xl sm:text-3xl text-emerald-300 tabular-nums">
+                  {String(enrollments.filter((e) => e.inspection === "passed").length).padStart(2, "0")}
                 </div>
-                <div className="mt-2 text-xs text-slate-400">Cleared for gate entry</div>
+                <div className="mt-2 font-terminal text-xs text-violet-300/75">Gate cleared</div>
               </div>
               <div className="cyber-card p-5">
-                <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">Active Feeder PINs</div>
-                <div className="mt-2 text-4xl font-black font-mono text-teal-300 tabular-nums">
-                  {pins.filter((p) => p.active).length}
+                <div className="font-terminal text-[10px] uppercase tracking-[0.18em] text-cyan-300">FEEDER PINS</div>
+                <div className="mt-2 font-pixel text-2xl sm:text-3xl text-cyan-300 tabular-nums">
+                  {String(pins.filter((p) => p.active).length).padStart(2, "0")}
                 </div>
-                <div className="mt-2 text-xs text-slate-400">Parallel tag desks online</div>
+                <div className="mt-2 font-terminal text-xs text-violet-300/75">Parallel desks</div>
               </div>
               <div className="cyber-card p-5">
-                <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">IoT Nodes</div>
-                <div className="mt-2 text-4xl font-black font-mono text-cyan-300 tabular-nums">{devices.length}</div>
-                <div className="mt-2 text-xs text-slate-400">ESP32 readers &amp; sensors</div>
+                <div className="font-terminal text-[10px] uppercase tracking-[0.18em] text-amber-300">IOT NODES</div>
+                <div className="mt-2 font-pixel text-2xl sm:text-3xl text-amber-300 tabular-nums">{String(devices.length).padStart(2, "0")}</div>
+                <div className="mt-2 font-terminal text-xs text-violet-300/75">ESP32 readers</div>
               </div>
             </div>
-            <div className="lg:col-span-2">
-              <CyberHero3D
-                kind="core"
-                accent="#00f0ff"
-                secondary="#8b5cf6"
-                label="COMMAND CORE • 3D"
-                sublabel="ALL 8 NODES SYNCHRONIZED"
-                height={215}
-              />
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <div className="cyber-card p-5 space-y-3">
+                <div className="font-terminal text-[11px] uppercase tracking-[0.2em] text-cyan-300 border-b border-purple-500/35 pb-2">
+                  // QUICK_COMMANDS.EXE
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <button onClick={() => setTab("import")} className="tk-explore-btn rounded px-4 py-3 font-pixel text-[9px] text-center cursor-pointer">
+                    IMPORT EXCEL
+                  </button>
+                  <button onClick={() => setTab("feeders")} className="rounded border-2 border-purple-400/70 bg-purple-950/70 px-4 py-3 font-pixel text-[9px] text-purple-100 hover:bg-purple-800/80 transition cursor-pointer">
+                    + FEEDER PIN
+                  </button>
+                  <button onClick={() => setTab("inspection")} className="rounded border-2 border-emerald-400/60 bg-emerald-950/50 px-4 py-3 font-pixel text-[9px] text-emerald-200 hover:bg-emerald-900/60 transition cursor-pointer">
+                    INSPECTION
+                  </button>
+                  <a href="/api/admin/backup" className="rounded border-2 border-amber-400/60 bg-amber-950/50 px-4 py-3 font-pixel text-[9px] text-amber-200 hover:bg-amber-900/60 transition text-center">
+                    BACKUP JSON
+                  </a>
+                </div>
+              </div>
+
+              <div className="cyber-card p-5 space-y-2.5">
+                <div className="font-terminal text-[11px] uppercase tracking-[0.2em] text-purple-300 border-b border-purple-500/35 pb-2">
+                  // ARENA_BREAKDOWN.SYS
+                </div>
+                {["robo-soccer", "line-follower", "drone-havoc", "throttle-x", "hardware-hack"].map((slug) => {
+                  const list = enrollments.filter((e) => e.event_slug === slug);
+                  const passed = list.filter((e) => e.inspection === "passed").length;
+                  return (
+                    <div key={slug} className="flex items-center justify-between text-xs font-terminal border-b border-purple-500/15 pb-1.5">
+                      <span className="uppercase text-violet-100">{slug.replace("-", " ")}</span>
+                      <span className="text-cyan-300">
+                        {list.length} teams &bull; <span className="text-emerald-300">{passed} passed</span>
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
         )}
@@ -541,6 +573,12 @@ export function MainControllerClient({ initialAuthenticated }: { initialAuthenti
           </section>
         )}
       </main>
+      <PixelGuideWidget
+        slides={[
+          "Main Hub unlocked! Use QUICK_COMMANDS to import Excel sheets or create Tag-Feeder PINs.",
+          "Remember to download a JSON backup snapshot before major imports.",
+        ]}
+      />
     </div>
   );
 }
