@@ -6,6 +6,7 @@ import { PinGate } from "@/components/tekron/PinGate";
 import { PixelGuideWidget } from "@/components/tekron/PixelGuideWidget";
 import { TekronCard3D } from "@/components/tekron/TekronCard3D";
 import { TekronCoreScene3D } from "@/components/tekron/TekronCoreScene3D";
+import { GameHudShell } from "@/components/tekron/GameHudShell";
 
 type Tab = "overview" | "import" | "feeders" | "inspection" | "devices" | "backups";
 
@@ -223,53 +224,46 @@ export function MainControllerClient({ initialAuthenticated }: { initialAuthenti
     setAuthed(false);
   }
 
-  const tabs: Array<{ id: Tab; label: string }> = [
-    { id: "overview", label: "Overview" },
-    { id: "import", label: "Excel Import" },
-    { id: "feeders", label: "Tag-Feeder PINs" },
-    { id: "inspection", label: "Inspection Desk" },
-    { id: "devices", label: "Live Device Map" },
-    { id: "backups", label: "Backup & Restore" },
+  const tabs: Array<{ id: Tab; label: string; icon: string; color: string }> = [
+    { id: "overview", label: "Overview", icon: "⌂", color: "#22d3ee" },
+    { id: "import", label: "Import", icon: "⇪", color: "#a855f7" },
+    { id: "feeders", label: "Feeders", icon: "◈", color: "#2dd4bf" },
+    { id: "inspection", label: "Inspect", icon: "✓", color: "#10b981" },
+    { id: "devices", label: "Map", icon: "⌖", color: "#facc15" },
+    { id: "backups", label: "Backup", icon: "⛁", color: "#ff6b00" },
   ];
+
+  const hotbar = tabs.map((t) => ({
+    id: t.id,
+    label: t.label,
+    code: t.id.toUpperCase(),
+    icon: t.icon,
+    color: t.color,
+    active: tab === t.id,
+    onSelect: () => setTab(t.id),
+  }));
 
   const mapsKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
 
   return (
-    <div className="cyber-bg min-h-screen text-slate-100">
-      <header className="border-b-2 border-purple-500/50 bg-[#0d0a24]/92 backdrop-blur-md px-6 py-4 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-20">
-        <div>
-          <div className="font-terminal text-[10px] uppercase tracking-[0.22em] text-cyan-300">
-            &gt; TEKRON 3.0 // SYSTEM_VERSION_3.0 &lt;
-          </div>
-          <h1 className="font-pixel text-base sm:text-lg text-[#f5f2ff] mt-1">
-            MAIN <span className="text-[#8b5cf6]">HUB</span>
-          </h1>
-        </div>
-        <div className="flex items-center gap-2">
+    <GameHudShell
+      siteName="MAIN HUB"
+      subtitle="COMMAND CONTROLLER • 5 ARENAS & TAG DESKS"
+      badge="TEKRON 3.0 // NODE_06"
+      accentHex="#22d3ee"
+      hotbar={hotbar}
+      headerRight={
+        <>
           <button onClick={loadAll} className="rounded border-2 border-purple-400/60 bg-purple-950/60 px-3 py-1.5 font-pixel text-[9px] text-purple-100 hover:bg-purple-800/70 transition cursor-pointer">
             SYNC
           </button>
           <button onClick={logout} className="rounded border-2 border-slate-500/60 bg-slate-900/80 px-3 py-1.5 font-pixel text-[9px] text-slate-200 hover:bg-slate-800 transition cursor-pointer">
             LOCK
           </button>
-        </div>
-      </header>
-
-      <nav className="border-b-2 border-purple-500/30 bg-[#09061a]/85 backdrop-blur px-6 flex gap-1 overflow-x-auto">
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            onClick={() => setTab(t.id)}
-            className={`px-4 py-3 font-terminal text-xs uppercase tracking-[0.16em] border-b-2 transition whitespace-nowrap cursor-pointer ${
-              tab === t.id ? "border-[#8b5cf6] text-cyan-300 bg-purple-950/35" : "border-transparent text-violet-300/70 hover:text-white"
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
-      </nav>
-
-      <main className="mx-auto max-w-6xl p-6 pb-24 space-y-6">
+        </>
+      }
+    >
+      <main className="mx-auto max-w-6xl p-6 space-y-6">
         {notice && (
           <div className="rounded-lg border-2 border-cyan-400/50 bg-[#0d0a24]/92 px-4 py-2.5 font-terminal text-sm text-cyan-100 flex justify-between items-center">
             <span>&gt; {notice}</span>
@@ -585,10 +579,10 @@ export function MainControllerClient({ initialAuthenticated }: { initialAuthenti
       </main>
       <PixelGuideWidget
         slides={[
-          "Main Hub unlocked! Use QUICK_COMMANDS to import Excel sheets or create Tag-Feeder PINs.",
-          "Remember to download a JSON backup snapshot before major imports.",
+          "Main Hub unlocked! Use [M] for the World Map or [1]-[6] on the bottom hotbar.",
+          "Download a JSON backup snapshot before major Excel imports.",
         ]}
       />
-    </div>
+    </GameHudShell>
   );
 }
