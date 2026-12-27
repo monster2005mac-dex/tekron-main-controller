@@ -40,8 +40,19 @@ export async function POST(req: Request) {
       .eq("site_slug", "main")
       .maybeSingle();
 
-    if (error || !row) {
-      return NextResponse.json({ error: "Main PIN not configured in database." }, { status: 500 });
+    if (error) {
+      console.error("site_pins query error:", error);
+      return NextResponse.json(
+        { error: `Database error reading site_pins: ${error.message} (code: ${error.code ?? "unknown"})` },
+        { status: 500 }
+      );
+    }
+
+    if (!row) {
+      return NextResponse.json(
+        { error: "Main PIN row ('main') not found in public.site_pins." },
+        { status: 500 }
+      );
     }
 
     const ok = verifyPinHash(parsed.data.pin, row.pin_hash);
