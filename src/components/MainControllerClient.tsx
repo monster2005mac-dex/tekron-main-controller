@@ -4,6 +4,8 @@ import { useState, useEffect, useCallback } from "react";
 import * as XLSX from "xlsx";
 import { PinGate } from "@/components/tekron/PinGate";
 import { PixelGuideWidget } from "@/components/tekron/PixelGuideWidget";
+import { TekronCard3D } from "@/components/tekron/TekronCard3D";
+import { TekronCoreScene3D } from "@/components/tekron/TekronCoreScene3D";
 
 type Tab = "overview" | "import" | "feeders" | "inspection" | "devices" | "backups";
 
@@ -276,36 +278,36 @@ export function MainControllerClient({ initialAuthenticated }: { initialAuthenti
         )}
 
         {tab === "overview" && (
-          <div className="space-y-5">
+          <div className="space-y-5 tk-perspective">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="cyber-card p-5">
+              <TekronCard3D className="p-5" intensity={10}>
                 <div className="font-terminal text-[10px] uppercase tracking-[0.18em] text-purple-300">ENROLLMENTS</div>
                 <div className="mt-2 font-pixel text-2xl sm:text-3xl text-white tabular-nums">{String(enrollments.length).padStart(2, "0")}</div>
                 <div className="mt-2 font-terminal text-xs text-violet-300/75">5 arenas synced</div>
-              </div>
-              <div className="cyber-card p-5">
+              </TekronCard3D>
+              <TekronCard3D className="p-5" intensity={10} glowColor="rgba(16,185,129,0.28)">
                 <div className="font-terminal text-[10px] uppercase tracking-[0.18em] text-emerald-300">INSPECTED</div>
                 <div className="mt-2 font-pixel text-2xl sm:text-3xl text-emerald-300 tabular-nums">
                   {String(enrollments.filter((e) => e.inspection === "passed").length).padStart(2, "0")}
                 </div>
                 <div className="mt-2 font-terminal text-xs text-violet-300/75">Gate cleared</div>
-              </div>
-              <div className="cyber-card p-5">
+              </TekronCard3D>
+              <TekronCard3D className="p-5" intensity={10} glowColor="rgba(34,211,238,0.28)">
                 <div className="font-terminal text-[10px] uppercase tracking-[0.18em] text-cyan-300">FEEDER PINS</div>
                 <div className="mt-2 font-pixel text-2xl sm:text-3xl text-cyan-300 tabular-nums">
                   {String(pins.filter((p) => p.active).length).padStart(2, "0")}
                 </div>
                 <div className="mt-2 font-terminal text-xs text-violet-300/75">Parallel desks</div>
-              </div>
-              <div className="cyber-card p-5">
+              </TekronCard3D>
+              <TekronCard3D className="p-5" intensity={10} glowColor="rgba(250,204,21,0.25)">
                 <div className="font-terminal text-[10px] uppercase tracking-[0.18em] text-amber-300">IOT NODES</div>
                 <div className="mt-2 font-pixel text-2xl sm:text-3xl text-amber-300 tabular-nums">{String(devices.length).padStart(2, "0")}</div>
                 <div className="mt-2 font-terminal text-xs text-violet-300/75">ESP32 readers</div>
-              </div>
+              </TekronCard3D>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              <div className="cyber-card p-5 space-y-3">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
+              <TekronCard3D className="p-5 space-y-3" intensity={6}>
                 <div className="font-terminal text-[11px] uppercase tracking-[0.2em] text-cyan-300 border-b border-purple-500/35 pb-2">
                   // QUICK_COMMANDS.EXE
                 </div>
@@ -323,9 +325,9 @@ export function MainControllerClient({ initialAuthenticated }: { initialAuthenti
                     BACKUP JSON
                   </a>
                 </div>
-              </div>
+              </TekronCard3D>
 
-              <div className="cyber-card p-5 space-y-2.5">
+              <TekronCard3D className="p-5 space-y-2.5" intensity={6}>
                 <div className="font-terminal text-[11px] uppercase tracking-[0.2em] text-purple-300 border-b border-purple-500/35 pb-2">
                   // ARENA_BREAKDOWN.SYS
                 </div>
@@ -341,7 +343,15 @@ export function MainControllerClient({ initialAuthenticated }: { initialAuthenti
                     </div>
                   );
                 })}
-              </div>
+              </TekronCard3D>
+
+              <TekronCoreScene3D
+                kind="hub"
+                accentHex="#22d3ee"
+                label="MAIN_CORE_ISLAND.3D"
+                sublabel="DRAG TO ORBIT"
+                height={220}
+              />
             </div>
           </div>
         )}
