@@ -67,6 +67,19 @@ export function MainControllerClient({ initialAuthenticated }: { initialAuthenti
   const [inspectQuery, setInspectQuery] = useState("");
   const [inspectEvent, setInspectEvent] = useState("all");
 
+  // Expandable Server Log modal
+  const [logExpanded, setLogExpanded] = useState(false);
+  const [logFilter, setLogFilter] = useState<"ALL" | "OK" | "INFO" | "WAIT" | "PIN" | "DEV">("ALL");
+
+  useEffect(() => {
+    if (!logExpanded) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLogExpanded(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [logExpanded]);
+
   const loadAll = useCallback(async () => {
     const [pRes, iRes, dRes] = await Promise.all([
       fetch("/api/admin/branch-pins"),
@@ -414,28 +427,36 @@ export function MainControllerClient({ initialAuthenticated }: { initialAuthenti
                   </div>
                 </TekronCard3D>
 
-                <TekronCard3D className="p-4 flex flex-col gap-2" intensity={6}>
-                  <div className="font-terminal text-[11px] uppercase tracking-[0.18em] text-cyan-300 border-b-2 border-[#121318] pb-2">
-                    // SERVER_LOG.MC
-                  </div>
-                  <div className="mc-slot p-2.5 space-y-1.5 font-terminal text-[11px] flex-1 overflow-y-auto">
-                    <div className="text-lime-300">[OK] Database connected (RLS active)</div>
-                    <div className="text-cyan-300">[INFO] {totalEnroll} enrollments loaded</div>
-                    <div className={activePins > 0 ? "text-lime-300" : "text-amber-300"}>
-                      [{activePins > 0 ? "OK" : "WAIT"}] {activePins} Tag-Feeder PIN(s) active
+                <TekronCard3D className="p-4 flex flex-col gap-2 cursor-pointer" intensity={6}>
+                  <button
+                    type="button"
+                    onClick={() => setLogExpanded(true)}
+                    className="text-left flex flex-col gap-2 flex-1 w-full cursor-pointer"
+                    title="Click to expand full server log"
+                  >
+                    <div className="flex items-center justify-between font-terminal text-[11px] uppercase tracking-[0.18em] text-cyan-300 border-b-2 border-[#121318] pb-2 w-full">
+                      <span>// SERVER_LOG.MC</span>
+                      <span className="text-[10px] text-amber-300 font-bold">⤢ EXPAND</span>
                     </div>
-                    <div className={devices.length > 0 ? "text-lime-300" : "text-amber-300"}>
-                      [{devices.length > 0 ? "OK" : "WAIT"}] {devices.length} ESP32 node(s) registered
-                    </div>
-                    {pins.slice(0, 3).map((p) => (
-                      <div key={p.id} className="text-slate-300 truncate">
-                        [PIN] {p.operator_name} — <span className={p.active ? "text-lime-300" : "text-red-400"}>{p.active ? "ONLINE" : "REVOKED"}</span>
+                    <div className="mc-slot p-2.5 space-y-1.5 font-terminal text-[11px] flex-1 overflow-y-auto w-full">
+                      <div className="text-lime-300">[OK] Database connected (RLS active)</div>
+                      <div className="text-cyan-300">[INFO] {totalEnroll} enrollments loaded</div>
+                      <div className={activePins > 0 ? "text-lime-300" : "text-amber-300"}>
+                        [{activePins > 0 ? "OK" : "WAIT"}] {activePins} Tag-Feeder PIN(s) active
                       </div>
-                    ))}
-                    {totalEnroll === 0 && (
-                      <div className="text-slate-400">[TIP] Upload .xlsx under IMPORT tab to populate arenas.</div>
-                    )}
-                  </div>
+                      <div className={devices.length > 0 ? "text-lime-300" : "text-amber-300"}>
+                        [{devices.length > 0 ? "OK" : "WAIT"}] {devices.length} ESP32 node(s) registered
+                      </div>
+                      {pins.slice(0, 3).map((p) => (
+                        <div key={p.id} className="text-slate-300 truncate">
+                          [PIN] {p.operator_name} — <span className={p.active ? "text-lime-300" : "text-red-400"}>{p.active ? "ONLINE" : "REVOKED"}</span>
+                        </div>
+                      ))}
+                      {totalEnroll === 0 && (
+                        <div className="text-slate-400">[TIP] Upload .xlsx under IMPORT tab to populate arenas.</div>
+                      )}
+                    </div>
+                  </button>
                 </TekronCard3D>
 
                 <TekronCoreScene3D
@@ -869,6 +890,91 @@ export function MainControllerClient({ initialAuthenticated }: { initialAuthenti
           </section>
         )}
       </main>
+
+      {logExpanded && (() => {
+        const entries: Array<{ level: "OK" | "INFO" | "WAIT" | "PIN" | "DEV"; text: string; color: string }> = [
+          { level: "OK", text: "Database connected (PostgreSQL + strict RLS active)", color: "text-lime-300" },
+          { level: "INFO", text: `${enrollments.length} total team enrollments loaded across 5 arenas`, color: "text-cyan-300" },
+          { level: "INFO", text: `${enrollments.filter((e) => e.inspection === "passed").length} inspected & cleared, ${enrollments.filter((e) => e.checked_in).length} checked in at gates`, color: "text-cyan-300" },
+          pins.filter((p) => p.active).length > 0
+            ? { level: "OK", text: `${pins.filter((p) => p.active).length} active Tag-Feeder PIN(s) online`, color: "text-lime-300" }
+            : { level: "WAIT", text: "0 active Tag-Feeder PIN(s) — add one in FEEDERS tab", color: "text-amber-300" },
+          devices.length > 0
+            ? { level: "OK", text: `${devices.length} ESP32 node(s) registered (${devices.filter((d) => d.active).length} active)`, color: "text-lime-300" }
+            : { level: "WAIT", text: "0 ESP32 node(s) registered — seed via hash-pin.mjs device", color: "text-amber-300" },
+          ...pins.map((p) => ({
+            level: "PIN" as const,
+            text: `${p.operator_name} | device=${p.assigned_device_id ?? "unassigned"} | status=${p.active ? "ONLINE" : "REVOKED"} | last_used=${p.last_used_at ? new Date(p.last_used_at).toLocaleString() : "never"}`,
+            color: p.active ? "text-purple-200" : "text-red-300",
+          })),
+          ...devices.map((d) => ({
+            level: "DEV" as const,
+            text: `${d.device_id} | role=${d.role} | arena=${d.event_slug ?? "desk"} | coords=${d.lat !== null && d.lng !== null ? `${d.lat.toFixed(5)},${d.lng.toFixed(5)}` : "unpinned"}`,
+            color: d.active ? "text-amber-200" : "text-slate-400",
+          })),
+        ];
+        const visible = logFilter === "ALL" ? entries : entries.filter((e) => e.level === logFilter);
+
+        return (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Expanded Server Log"
+            onClick={() => setLogExpanded(false)}
+          >
+            <div
+              className="w-full max-w-4xl max-h-[88vh] flex flex-col mc-panel overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="mc-grass-strip" />
+              <div className="p-4 sm:p-5 border-b-2 border-[#121318] flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div className="font-terminal text-[10px] uppercase tracking-[0.2em] text-cyan-300">// SERVER_LOG.MC — EXPANDED VIEW</div>
+                  <h3 className="font-pixel text-sm sm:text-base text-white mt-1">LIVE SERVER LOG ({visible.length})</h3>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button onClick={loadAll} className="mc-stone-btn px-3 py-1.5 font-pixel text-[8px] text-lime-300 cursor-pointer">
+                    REFRESH
+                  </button>
+                  <button onClick={() => setLogExpanded(false)} className="mc-stone-btn px-3 py-1.5 font-pixel text-[8px] text-white cursor-pointer">
+                    [ESC] CLOSE
+                  </button>
+                </div>
+              </div>
+
+              <div className="px-4 sm:px-5 pt-3 flex flex-wrap gap-1.5">
+                {(["ALL", "OK", "INFO", "WAIT", "PIN", "DEV"] as const).map((lvl) => (
+                  <button
+                    key={lvl}
+                    onClick={() => setLogFilter(lvl)}
+                    className={`px-2.5 py-1 font-pixel text-[8px] cursor-pointer ${
+                      logFilter === lvl ? "tk-explore-btn" : "mc-stone-btn text-slate-200"
+                    }`}
+                  >
+                    {lvl}
+                  </button>
+                ))}
+              </div>
+
+              <div className="p-4 sm:p-5 flex-1 overflow-y-auto">
+                <div className="mc-slot p-3.5 space-y-2 font-terminal text-xs leading-relaxed">
+                  {visible.length === 0 ? (
+                    <div className="text-slate-400">No entries match filter [{logFilter}].</div>
+                  ) : (
+                    visible.map((e, i) => (
+                      <div key={i} className={`${e.color} border-b border-[#252832] pb-1.5 last:border-b-0 break-words`}>
+                        <span className="font-bold">[{e.level}]</span> {e.text}
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
       <PixelGuideWidget
         defaultOpen={false}
         slides={[
