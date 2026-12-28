@@ -233,7 +233,7 @@ export function MainControllerClient({ initialAuthenticated }: { initialAuthenti
     { id: "import", label: "Import", icon: "⇪", color: "#a855f7" },
     { id: "feeders", label: "Feeders", icon: "◈", color: "#2dd4bf" },
     { id: "inspection", label: "Inspect", icon: "✓", color: "#10b981" },
-    { id: "devices", label: "Map", icon: "⌖", color: "#facc15" },
+    { id: "devices", label: "Devices", icon: "⌖", color: "#facc15" },
     { id: "backups", label: "Backup", icon: "⛁", color: "#ff6b00" },
   ];
 
@@ -292,11 +292,11 @@ export function MainControllerClient({ initialAuthenticated }: { initialAuthenti
           ];
           return (
             <div className="space-y-5 tk-perspective">
-              {/* Legendary Command Citadel Hero Banner */}
+              {/* Clean Command Citadel Header Banner (Zero Duplicate Controls) */}
               <div className="mc-panel overflow-hidden">
                 <div className="mc-grass-strip" />
                 <div className="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
-                  <div className="space-y-1.5">
+                  <div className="space-y-1">
                     <div className="flex items-center gap-2 font-terminal text-[11px] uppercase tracking-[0.2em] text-lime-300">
                       <span className="h-2.5 w-2.5 bg-lime-400 border border-black mc-beacon-dot" />
                       CITADEL ONLINE // TEKRON 3.0 OVERWORLD
@@ -305,21 +305,18 @@ export function MainControllerClient({ initialAuthenticated }: { initialAuthenti
                       COMMAND <span className="text-lime-400">CITADEL</span>
                     </h2>
                     <p className="font-terminal text-xs text-slate-300">
-                      Central admin beacon for Excel intake, Tag-Feeder PINs, inspection clearance, backups &amp; live IoT nodes.
+                      Central event console for intake, Tag-Feeder PINs, inspection, backups &amp; ESP32 nodes.
                     </p>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <div className="mc-slot px-3 py-2 text-center min-w-[92px]">
-                      <div className="font-terminal text-[9px] text-slate-400">INSPECTED</div>
-                      <div className="font-pixel text-xs text-lime-300 mt-1">{passPct}%</div>
-                    </div>
-                    <div className="mc-slot px-3 py-2 text-center min-w-[92px]">
+                  <div className="flex items-center gap-2.5">
+                    <div className="mc-slot px-3 py-2 text-center min-w-[96px]">
                       <div className="font-terminal text-[9px] text-slate-400">CHECKED IN</div>
                       <div className="font-pixel text-xs text-cyan-300 mt-1">{checkPct}%</div>
                     </div>
-                    <button onClick={() => setTab("import")} className="tk-explore-btn px-4 py-2.5 font-pixel text-[9px] cursor-pointer">
-                      + IMPORT
-                    </button>
+                    <div className="mc-slot px-3 py-2 text-center min-w-[96px]">
+                      <div className="font-terminal text-[9px] text-slate-400">ARENAS</div>
+                      <div className="font-pixel text-xs text-lime-300 mt-1">5 / 5</div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -391,7 +388,7 @@ export function MainControllerClient({ initialAuthenticated }: { initialAuthenti
 
               {/* 3-Column Command Stage */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
-                <TekronCard3D className="p-4 space-y-3 flex flex-col justify-between" intensity={6}>
+                <TekronCard3D className="p-4 flex flex-col justify-between" intensity={6}>
                   <div>
                     <div className="font-terminal text-[11px] uppercase tracking-[0.18em] text-lime-300 border-b-2 border-[#121318] pb-2 mb-3">
                       // QUICK_COMMANDS.MC
@@ -415,39 +412,30 @@ export function MainControllerClient({ initialAuthenticated }: { initialAuthenti
                       </a>
                     </div>
                   </div>
-                  <div className="mc-slot px-3 py-2 flex items-center justify-between font-terminal text-[10px] text-slate-300">
-                    <span>WORLD MAP HOTKEY</span>
-                    <span className="text-amber-300 font-bold">[M]</span>
-                  </div>
                 </TekronCard3D>
 
-                <TekronCard3D className="p-4 flex flex-col justify-between gap-3" intensity={6}>
-                  <div className="space-y-2">
-                    <div className="font-terminal text-[11px] uppercase tracking-[0.18em] text-cyan-300 border-b-2 border-[#121318] pb-2">
-                      // SERVER_LOG.MC
-                    </div>
-                    <div className="mc-slot p-2.5 space-y-1.5 font-terminal text-[11px] max-h-[175px] overflow-y-auto">
-                      <div className="text-lime-300">[OK] Database connected (RLS active)</div>
-                      <div className="text-cyan-300">[INFO] {totalEnroll} enrollments loaded</div>
-                      <div className={activePins > 0 ? "text-lime-300" : "text-amber-300"}>
-                        [{activePins > 0 ? "OK" : "WAIT"}] {activePins} Tag-Feeder PIN(s) active
-                      </div>
-                      <div className={devices.length > 0 ? "text-lime-300" : "text-amber-300"}>
-                        [{devices.length > 0 ? "OK" : "WAIT"}] {devices.length} ESP32 node(s) registered
-                      </div>
-                      {pins.slice(0, 3).map((p) => (
-                        <div key={p.id} className="text-slate-300 truncate">
-                          [PIN] {p.operator_name} — <span className={p.active ? "text-lime-300" : "text-red-400"}>{p.active ? "ONLINE" : "REVOKED"}</span>
-                        </div>
-                      ))}
-                      {totalEnroll === 0 && (
-                        <div className="text-slate-400">[TIP] Upload .xlsx under IMPORT tab to populate arenas.</div>
-                      )}
-                    </div>
+                <TekronCard3D className="p-4 flex flex-col gap-2" intensity={6}>
+                  <div className="font-terminal text-[11px] uppercase tracking-[0.18em] text-cyan-300 border-b-2 border-[#121318] pb-2">
+                    // SERVER_LOG.MC
                   </div>
-                  <button onClick={() => setTab("devices")} className="mc-stone-btn w-full py-2 font-pixel text-[8px] text-amber-300 cursor-pointer">
-                    ⌖ OPEN LIVE DEVICE MAP
-                  </button>
+                  <div className="mc-slot p-2.5 space-y-1.5 font-terminal text-[11px] flex-1 overflow-y-auto">
+                    <div className="text-lime-300">[OK] Database connected (RLS active)</div>
+                    <div className="text-cyan-300">[INFO] {totalEnroll} enrollments loaded</div>
+                    <div className={activePins > 0 ? "text-lime-300" : "text-amber-300"}>
+                      [{activePins > 0 ? "OK" : "WAIT"}] {activePins} Tag-Feeder PIN(s) active
+                    </div>
+                    <div className={devices.length > 0 ? "text-lime-300" : "text-amber-300"}>
+                      [{devices.length > 0 ? "OK" : "WAIT"}] {devices.length} ESP32 node(s) registered
+                    </div>
+                    {pins.slice(0, 3).map((p) => (
+                      <div key={p.id} className="text-slate-300 truncate">
+                        [PIN] {p.operator_name} — <span className={p.active ? "text-lime-300" : "text-red-400"}>{p.active ? "ONLINE" : "REVOKED"}</span>
+                      </div>
+                    ))}
+                    {totalEnroll === 0 && (
+                      <div className="text-slate-400">[TIP] Upload .xlsx under IMPORT tab to populate arenas.</div>
+                    )}
+                  </div>
                 </TekronCard3D>
 
                 <TekronCoreScene3D
@@ -882,6 +870,7 @@ export function MainControllerClient({ initialAuthenticated }: { initialAuthenti
         )}
       </main>
       <PixelGuideWidget
+        defaultOpen={false}
         slides={[
           "Main Hub unlocked! Use [M] for the World Map or [1]-[6] on the bottom hotbar.",
           "Download a JSON backup snapshot before major Excel imports.",
