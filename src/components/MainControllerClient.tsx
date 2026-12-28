@@ -39,12 +39,20 @@ interface DeviceRow {
   active: boolean;
 }
 
+interface ArenaStatus {
+  slug: string;
+  active: boolean;
+  last_login_at: string | null;
+  last_logout_at: string | null;
+}
+
 export function MainControllerClient({ initialAuthenticated }: { initialAuthenticated: boolean }) {
   const [authed, setAuthed] = useState(initialAuthenticated);
   const [tab, setTab] = useState<Tab>("overview");
   const [pins, setPins] = useState<BranchPin[]>([]);
   const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
   const [devices, setDevices] = useState<DeviceRow[]>([]);
+  const [arenaStatuses, setArenaStatuses] = useState<ArenaStatus[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
 
   // Import state
@@ -89,10 +97,11 @@ export function MainControllerClient({ initialAuthenticated }: { initialAuthenti
   }, [logExpanded]);
 
   const loadAll = useCallback(async () => {
-    const [pRes, iRes, dRes] = await Promise.all([
+    const [pRes, iRes, dRes, aRes] = await Promise.all([
       fetch("/api/admin/branch-pins"),
       fetch("/api/admin/inspection"),
       fetch("/api/admin/devices"),
+      fetch("/api/admin/arenas"),
     ]);
     if (pRes.status === 401) {
       setAuthed(false);
@@ -101,6 +110,7 @@ export function MainControllerClient({ initialAuthenticated }: { initialAuthenti
     if (pRes.ok) setPins((await pRes.json()).pins ?? []);
     if (iRes.ok) setEnrollments((await iRes.json()).enrollments ?? []);
     if (dRes.ok) setDevices((await dRes.json()).devices ?? []);
+    if (aRes.ok) setArenaStatuses((await aRes.json()).arenas ?? []);
   }, []);
 
   useEffect(() => {
@@ -299,11 +309,10 @@ export function MainControllerClient({ initialAuthenticated }: { initialAuthenti
         {tab === "overview" && (() => {
           const totalEnroll = enrollments.length;
           const totalPassed = enrollments.filter((e) => e.inspection === "passed").length;
-          const totalChecked = enrollments.filter((e) => e.checked_in).length;
           const activePins = pins.filter((p) => p.active).length;
           const activeDevices = devices.filter((d) => d.active).length;
           const passPct = totalEnroll > 0 ? Math.round((totalPassed / totalEnroll) * 100) : 0;
-          const checkPct = totalEnroll > 0 ? Math.round((totalChecked / totalEnroll) * 100) : 0;
+          const activeArenaCount = arenaStatuses.filter((a) => a.active).length;
           const ARENAS = [
             { slug: "robo-soccer", name: "ROBO SOCCER", biome: "EMERALD PITCH", color: "#4ade80", icon: "⚽" },
             { slug: "line-follower", name: "LINE FOLLOWER", biome: "DIAMOND TRACK", color: "#38bdf8", icon: "⚡" },
@@ -330,13 +339,11 @@ export function MainControllerClient({ initialAuthenticated }: { initialAuthenti
                     </p>
                   </div>
                   <div className="flex items-center gap-2.5">
-                    <div className="mc-slot px-3 py-2 text-center min-w-[96px]">
-                      <div className="font-terminal text-[9px] text-slate-400">CHECKED IN</div>
-                      <div className="font-pixel text-xs text-cyan-300 mt-1">{checkPct}%</div>
-                    </div>
-                    <div className="mc-slot px-3 py-2 text-center min-w-[96px]">
-                      <div className="font-terminal text-[9px] text-slate-400">ARENAS</div>
-                      <div className="font-pixel text-xs text-lime-300 mt-1">5 / 5</div>
+                    <div className="mc-slot px-4 py-2 text-center min-w-[132px]">
+                      <div className="font-terminal text-[9px] text-slate-400">ACTIVE ARENAS</div>
+                      <div className={`font-pixel text-xs mt-1 ${activeArenaCount > 0 ? "text-lime-300" : "text-amber-300"}`}>
+                        {activeArenaCount} / 5
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -474,21 +481,35 @@ export function MainControllerClient({ initialAuthenticated }: { initialAuthenti
                   <div className="font-pixel text-[10px] sm:text-xs text-white drop-shadow-[2px_2px_0_#000]">
                     ARENA <span className="text-lime-400">BIOMES</span>
                   </div>
-                  <span className="font-terminal text-[11px] text-slate-400">5 LINKED COMPETITIONS</span>
+                  <span className="font-terminal text-[11px] text-slate-400">
+                    {activeArenaCount} / 5 ONLINE AFTER LOGIN
+                  </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                   {ARENAS.map((a) => {
                     const list = enrollments.filter((e) => e.event_slug === a.slug);
                     const passed = list.filter((e) => e.inspection === "passed").length;
                     const checked = list.filter((e) => e.checked_in).length;
+                    const checkedPct = list.length > 0 ? Math.round((checked / list.length) * 100) : 0;
                     const pct = list.length > 0 ? Math.round((passed / list.length) * 100) : 0;
+                    const status = arenaStatuses.find((s) => s.slug === a.slug);
+                    const isOnline = Boolean(status?.active);
                     return (
                       <TekronCard3D key={a.slug} className="overflow-hidden" intensity={10} glowColor={`${a.color}33`}>
                         <div className="h-1.5 w-full" style={{ backgroundColor: a.color }} />
                         <div className="p-3.5 space-y-2">
-                          <div className="flex items-center justify-between">
+                          <div className="flex items-center justify-between gap-1">
                             <span className="text-base">{a.icon}</span>
-                            <span className="font-terminal text-[9px]" style={{ color: a.color }}>{a.biome}</span>
+                            <span
+                              className={`inline-flex items-center gap-1 font-terminal text-[9px] font-bold px-1.5 py-0.5 border ${
+                                isOnline
+                                  ? "border-lime-400/60 bg-lime-950/60 text-lime-300"
+                                  : "border-slate-600/60 bg-slate-900/70 text-slate-400"
+                              }`}
+                            >
+                              <span className={`h-1.5 w-1.5 ${isOnline ? "bg-lime-400 animate-pulse" : "bg-slate-500"}`} />
+                              {isOnline ? "ONLINE" : "OFFLINE"}
+                            </span>
                           </div>
                           <div className="font-pixel text-[9px] text-white leading-snug">{a.name}</div>
                           <div className="font-terminal text-[11px] text-slate-300 flex justify-between">
@@ -498,8 +519,9 @@ export function MainControllerClient({ initialAuthenticated }: { initialAuthenti
                           <div className="h-1.5 mc-xp-track overflow-hidden">
                             <div className="h-full transition-all" style={{ width: `${Math.max(4, pct)}%`, backgroundColor: a.color }} />
                           </div>
-                          <div className="font-terminal text-[9px] text-slate-400">
-                            GATE IN: {checked} / {list.length}
+                          <div className="flex items-center justify-between font-terminal text-[9px] text-cyan-300">
+                            <span>CHECKED IN</span>
+                            <span>{checkedPct}% ({checked}/{list.length})</span>
                           </div>
                         </div>
                       </TekronCard3D>
