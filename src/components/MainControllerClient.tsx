@@ -409,44 +409,44 @@ export function MainControllerClient({ initialAuthenticated }: { initialAuthenti
 
               {/* 2-Column Command Stage */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
-                <TekronCard3D className="p-4 flex flex-col justify-between" intensity={6}>
+                <TekronCard3D className="p-5 flex flex-col justify-between" intensity={6}>
                   <div>
-                    <div className="font-terminal text-[11px] uppercase tracking-[0.18em] text-lime-300 border-b-2 border-[#121318] pb-2 mb-3">
+                    <div className="font-terminal text-[11px] uppercase tracking-[0.18em] text-lime-300 border-b-2 border-[#121318] pb-2 mb-3.5">
                       // QUICK_COMMANDS.MC
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <button onClick={() => setTab("import")} className="tk-explore-btn p-3 text-left cursor-pointer space-y-1">
-                        <div className="font-pixel text-[9px]">⇪ IMPORT</div>
-                        <div className="font-terminal text-[10px] opacity-90">Excel / CSV</div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      <button onClick={() => setTab("import")} className="tk-explore-btn p-4 text-left cursor-pointer space-y-1.5">
+                        <div className="font-pixel text-[10px]">⇪ IMPORT</div>
+                        <div className="font-terminal text-xs opacity-95">Excel / CSV</div>
                       </button>
-                      <button onClick={() => setTab("feeders")} className="mc-amethyst-btn p-3 text-left cursor-pointer space-y-1">
-                        <div className="font-pixel text-[9px]">+ PIN</div>
-                        <div className="font-terminal text-[10px] opacity-90">Tag Desk</div>
+                      <button onClick={() => setTab("feeders")} className="mc-amethyst-btn p-4 text-left cursor-pointer space-y-1.5">
+                        <div className="font-pixel text-[10px]">+ PIN</div>
+                        <div className="font-terminal text-xs opacity-95">Tag Desk</div>
                       </button>
-                      <button onClick={() => setTab("inspection")} className="mc-diamond-btn p-3 text-left cursor-pointer space-y-1">
-                        <div className="font-pixel text-[9px]">✓ INSPECT</div>
-                        <div className="font-terminal text-[10px] opacity-90">Clear Bots</div>
+                      <button onClick={() => setTab("inspection")} className="mc-diamond-btn p-4 text-left cursor-pointer space-y-1.5">
+                        <div className="font-pixel text-[10px]">✓ INSPECT</div>
+                        <div className="font-terminal text-xs opacity-95">Clear Bots</div>
                       </button>
-                      <a href="/api/admin/backup" className="mc-gold-btn p-3 text-left space-y-1 block">
-                        <div className="font-pixel text-[9px]">⛁ BACKUP</div>
-                        <div className="font-terminal text-[10px] opacity-90">Save JSON</div>
+                      <a href="/api/admin/backup" className="mc-gold-btn p-4 text-left space-y-1.5 block">
+                        <div className="font-pixel text-[10px]">⛁ BACKUP</div>
+                        <div className="font-terminal text-xs opacity-95">Save JSON</div>
                       </a>
                     </div>
                   </div>
                 </TekronCard3D>
 
-                <TekronCard3D className="p-4 flex flex-col gap-2 cursor-pointer" intensity={6}>
+                <TekronCard3D className="p-5 flex flex-col gap-2.5 cursor-pointer" intensity={6}>
                   <button
                     type="button"
                     onClick={() => setLogExpanded(true)}
-                    className="text-left flex flex-col gap-2 flex-1 w-full cursor-pointer"
+                    className="text-left flex flex-col gap-2.5 flex-1 w-full cursor-pointer"
                     title="Click to expand full server log"
                   >
                     <div className="flex items-center justify-between font-terminal text-[11px] uppercase tracking-[0.18em] text-cyan-300 border-b-2 border-[#121318] pb-2 w-full">
                       <span>// SERVER_LOG.MC</span>
                       <span className="text-[10px] text-amber-300 font-bold">⤢ EXPAND</span>
                     </div>
-                    <div className="mc-slot p-2.5 space-y-1.5 font-terminal text-[11px] flex-1 overflow-y-auto w-full">
+                    <div className="mc-slot p-3 space-y-2 font-terminal text-xs flex-1 overflow-y-auto w-full">
                       <div className="text-lime-300">[OK] Database connected (RLS active)</div>
                       <div className="text-cyan-300">[INFO] {totalEnroll} enrollments loaded</div>
                       <div className={activePins > 0 ? "text-lime-300" : "text-amber-300"}>
