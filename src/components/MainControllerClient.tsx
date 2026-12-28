@@ -254,101 +254,249 @@ export function MainControllerClient({ initialAuthenticated }: { initialAuthenti
       hotbar={hotbar}
       headerRight={
         <>
-          <button onClick={loadAll} className="rounded border-2 border-purple-400/60 bg-purple-950/60 px-3 py-1.5 font-pixel text-[9px] text-purple-100 hover:bg-purple-800/70 transition cursor-pointer">
+          <button onClick={loadAll} className="mc-stone-btn px-3 py-2 font-pixel text-[9px] text-lime-300 cursor-pointer">
             SYNC
           </button>
-          <button onClick={logout} className="rounded border-2 border-slate-500/60 bg-slate-900/80 px-3 py-1.5 font-pixel text-[9px] text-slate-200 hover:bg-slate-800 transition cursor-pointer">
+          <button onClick={logout} className="mc-stone-btn px-3 py-2 font-pixel text-[9px] text-slate-200 cursor-pointer">
             LOCK
           </button>
         </>
       }
     >
-      <main className="mx-auto max-w-6xl p-6 space-y-6">
+      <main className="mx-auto max-w-6xl p-4 sm:p-6 space-y-5">
         {notice && (
-          <div className="rounded-lg border-2 border-cyan-400/50 bg-[#0d0a24]/92 px-4 py-2.5 font-terminal text-sm text-cyan-100 flex justify-between items-center">
-            <span>&gt; {notice}</span>
-            <button onClick={() => setNotice(null)} className="font-pixel text-[9px] text-cyan-300 hover:underline cursor-pointer">OK</button>
+          <div className="mc-panel px-4 py-2.5 font-terminal text-sm text-lime-200 flex justify-between items-center border-l-4 border-l-lime-400">
+            <span>&gt; [SERVER] {notice}</span>
+            <button onClick={() => setNotice(null)} className="mc-stone-btn px-2.5 py-1 font-pixel text-[8px] text-white cursor-pointer">OK</button>
           </div>
         )}
 
-        {tab === "overview" && (
-          <div className="space-y-5 tk-perspective">
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <TekronCard3D className="p-5" intensity={10}>
-                <div className="font-terminal text-[10px] uppercase tracking-[0.18em] text-purple-300">ENROLLMENTS</div>
-                <div className="mt-2 font-pixel text-2xl sm:text-3xl text-white tabular-nums">{String(enrollments.length).padStart(2, "0")}</div>
-                <div className="mt-2 font-terminal text-xs text-violet-300/75">5 arenas synced</div>
-              </TekronCard3D>
-              <TekronCard3D className="p-5" intensity={10} glowColor="rgba(16,185,129,0.28)">
-                <div className="font-terminal text-[10px] uppercase tracking-[0.18em] text-emerald-300">INSPECTED</div>
-                <div className="mt-2 font-pixel text-2xl sm:text-3xl text-emerald-300 tabular-nums">
-                  {String(enrollments.filter((e) => e.inspection === "passed").length).padStart(2, "0")}
-                </div>
-                <div className="mt-2 font-terminal text-xs text-violet-300/75">Gate cleared</div>
-              </TekronCard3D>
-              <TekronCard3D className="p-5" intensity={10} glowColor="rgba(34,211,238,0.28)">
-                <div className="font-terminal text-[10px] uppercase tracking-[0.18em] text-cyan-300">FEEDER PINS</div>
-                <div className="mt-2 font-pixel text-2xl sm:text-3xl text-cyan-300 tabular-nums">
-                  {String(pins.filter((p) => p.active).length).padStart(2, "0")}
-                </div>
-                <div className="mt-2 font-terminal text-xs text-violet-300/75">Parallel desks</div>
-              </TekronCard3D>
-              <TekronCard3D className="p-5" intensity={10} glowColor="rgba(250,204,21,0.25)">
-                <div className="font-terminal text-[10px] uppercase tracking-[0.18em] text-amber-300">IOT NODES</div>
-                <div className="mt-2 font-pixel text-2xl sm:text-3xl text-amber-300 tabular-nums">{String(devices.length).padStart(2, "0")}</div>
-                <div className="mt-2 font-terminal text-xs text-violet-300/75">ESP32 readers</div>
-              </TekronCard3D>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
-              <TekronCard3D className="p-5 space-y-3" intensity={6}>
-                <div className="font-terminal text-[11px] uppercase tracking-[0.2em] text-cyan-300 border-b border-purple-500/35 pb-2">
-                  // QUICK_COMMANDS.EXE
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <button onClick={() => setTab("import")} className="tk-explore-btn rounded px-4 py-3 font-pixel text-[9px] text-center cursor-pointer">
-                    IMPORT EXCEL
-                  </button>
-                  <button onClick={() => setTab("feeders")} className="rounded border-2 border-purple-400/70 bg-purple-950/70 px-4 py-3 font-pixel text-[9px] text-purple-100 hover:bg-purple-800/80 transition cursor-pointer">
-                    + FEEDER PIN
-                  </button>
-                  <button onClick={() => setTab("inspection")} className="rounded border-2 border-emerald-400/60 bg-emerald-950/50 px-4 py-3 font-pixel text-[9px] text-emerald-200 hover:bg-emerald-900/60 transition cursor-pointer">
-                    INSPECTION
-                  </button>
-                  <a href="/api/admin/backup" className="rounded border-2 border-amber-400/60 bg-amber-950/50 px-4 py-3 font-pixel text-[9px] text-amber-200 hover:bg-amber-900/60 transition text-center">
-                    BACKUP JSON
-                  </a>
-                </div>
-              </TekronCard3D>
-
-              <TekronCard3D className="p-5 space-y-2.5" intensity={6}>
-                <div className="font-terminal text-[11px] uppercase tracking-[0.2em] text-purple-300 border-b border-purple-500/35 pb-2">
-                  // ARENA_BREAKDOWN.SYS
-                </div>
-                {["robo-soccer", "line-follower", "drone-havoc", "throttle-x", "hardware-hack"].map((slug) => {
-                  const list = enrollments.filter((e) => e.event_slug === slug);
-                  const passed = list.filter((e) => e.inspection === "passed").length;
-                  return (
-                    <div key={slug} className="flex items-center justify-between text-xs font-terminal border-b border-purple-500/15 pb-1.5">
-                      <span className="uppercase text-violet-100">{slug.replace("-", " ")}</span>
-                      <span className="text-cyan-300">
-                        {list.length} teams &bull; <span className="text-emerald-300">{passed} passed</span>
-                      </span>
+        {tab === "overview" && (() => {
+          const totalEnroll = enrollments.length;
+          const totalPassed = enrollments.filter((e) => e.inspection === "passed").length;
+          const totalChecked = enrollments.filter((e) => e.checked_in).length;
+          const activePins = pins.filter((p) => p.active).length;
+          const activeDevices = devices.filter((d) => d.active).length;
+          const passPct = totalEnroll > 0 ? Math.round((totalPassed / totalEnroll) * 100) : 0;
+          const checkPct = totalEnroll > 0 ? Math.round((totalChecked / totalEnroll) * 100) : 0;
+          const ARENAS = [
+            { slug: "robo-soccer", name: "ROBO SOCCER", biome: "EMERALD PITCH", color: "#4ade80", icon: "⚽" },
+            { slug: "line-follower", name: "LINE FOLLOWER", biome: "DIAMOND TRACK", color: "#38bdf8", icon: "⚡" },
+            { slug: "drone-havoc", name: "DRONE HAVOC", biome: "AMETHYST SKY", color: "#c084fc", icon: "✦" },
+            { slug: "throttle-x", name: "THROTTLE X", biome: "GOLD CIRCUIT", color: "#fb923c", icon: "◉" },
+            { slug: "hardware-hack", name: "HW HACKATHON", biome: "REDSTONE LAB", color: "#fb7185", icon: "⌘" },
+          ];
+          return (
+            <div className="space-y-5 tk-perspective">
+              {/* Legendary Command Citadel Hero Banner */}
+              <div className="mc-panel overflow-hidden">
+                <div className="mc-grass-strip" />
+                <div className="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-2 font-terminal text-[11px] uppercase tracking-[0.2em] text-lime-300">
+                      <span className="h-2.5 w-2.5 bg-lime-400 border border-black mc-beacon-dot" />
+                      CITADEL ONLINE // TEKRON 3.0 OVERWORLD
                     </div>
-                  );
-                })}
-              </TekronCard3D>
+                    <h2 className="font-pixel text-base sm:text-xl text-white tk-title-3d">
+                      COMMAND <span className="text-lime-400">CITADEL</span>
+                    </h2>
+                    <p className="font-terminal text-xs text-slate-300">
+                      Central admin beacon for Excel intake, Tag-Feeder PINs, inspection clearance, backups &amp; live IoT nodes.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <div className="mc-slot px-3 py-2 text-center min-w-[92px]">
+                      <div className="font-terminal text-[9px] text-slate-400">INSPECTED</div>
+                      <div className="font-pixel text-xs text-lime-300 mt-1">{passPct}%</div>
+                    </div>
+                    <div className="mc-slot px-3 py-2 text-center min-w-[92px]">
+                      <div className="font-terminal text-[9px] text-slate-400">CHECKED IN</div>
+                      <div className="font-pixel text-xs text-cyan-300 mt-1">{checkPct}%</div>
+                    </div>
+                    <button onClick={() => setTab("import")} className="tk-explore-btn px-4 py-2.5 font-pixel text-[9px] cursor-pointer">
+                      + IMPORT
+                    </button>
+                  </div>
+                </div>
+              </div>
 
-              <TekronCoreScene3D
-                kind="hub"
-                accentHex="#22d3ee"
-                label="MAIN_CORE_ISLAND.3D"
-                sublabel="DRAG TO ORBIT"
-                height={220}
-              />
+              {/* 4 Beveled Ore KPI Cards with Live XP Meters */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <TekronCard3D className="p-4 space-y-2" intensity={10} glowColor="rgba(168,85,247,0.28)">
+                  <div className="flex items-center justify-between">
+                    <span className="font-terminal text-[10px] uppercase tracking-[0.16em] text-purple-300">ENROLLMENTS</span>
+                    <span className="h-3 w-3 bg-purple-400 border border-black" />
+                  </div>
+                  <div className="font-pixel text-2xl sm:text-3xl text-white tabular-nums drop-shadow-[2px_2px_0_#000]">
+                    {String(totalEnroll).padStart(2, "0")}
+                  </div>
+                  <div className="h-2 mc-xp-track overflow-hidden">
+                    <div className="h-full bg-purple-500 transition-all" style={{ width: totalEnroll > 0 ? "100%" : "6%" }} />
+                  </div>
+                  <div className="font-terminal text-[11px] text-slate-400">5 arenas synced</div>
+                </TekronCard3D>
+
+                <TekronCard3D className="p-4 space-y-2" intensity={10} glowColor="rgba(74,222,128,0.28)">
+                  <div className="flex items-center justify-between">
+                    <span className="font-terminal text-[10px] uppercase tracking-[0.16em] text-lime-300">INSPECTED</span>
+                    <span className="h-3 w-3 bg-lime-400 border border-black" />
+                  </div>
+                  <div className="font-pixel text-2xl sm:text-3xl text-lime-300 tabular-nums drop-shadow-[2px_2px_0_#000]">
+                    {String(totalPassed).padStart(2, "0")}
+                  </div>
+                  <div className="h-2 mc-xp-track overflow-hidden">
+                    <div className="h-full mc-xp-fill transition-all" style={{ width: `${Math.max(4, passPct)}%` }} />
+                  </div>
+                  <div className="font-terminal text-[11px] text-slate-400">{passPct}% gate cleared</div>
+                </TekronCard3D>
+
+                <TekronCard3D className="p-4 space-y-2" intensity={10} glowColor="rgba(56,232,255,0.28)">
+                  <div className="flex items-center justify-between">
+                    <span className="font-terminal text-[10px] uppercase tracking-[0.16em] text-cyan-300">FEEDER PINS</span>
+                    <span className="h-3 w-3 bg-cyan-400 border border-black" />
+                  </div>
+                  <div className="font-pixel text-2xl sm:text-3xl text-cyan-300 tabular-nums drop-shadow-[2px_2px_0_#000]">
+                    {String(activePins).padStart(2, "0")}
+                  </div>
+                  <div className="h-2 mc-xp-track overflow-hidden">
+                    <div
+                      className="h-full bg-cyan-400 transition-all"
+                      style={{ width: `${pins.length > 0 ? Math.max(8, Math.round((activePins / pins.length) * 100)) : 4}%` }}
+                    />
+                  </div>
+                  <div className="font-terminal text-[11px] text-slate-400">{pins.length} total issued</div>
+                </TekronCard3D>
+
+                <TekronCard3D className="p-4 space-y-2" intensity={10} glowColor="rgba(250,204,21,0.28)">
+                  <div className="flex items-center justify-between">
+                    <span className="font-terminal text-[10px] uppercase tracking-[0.16em] text-amber-300">IOT NODES</span>
+                    <span className="h-3 w-3 bg-amber-400 border border-black" />
+                  </div>
+                  <div className="font-pixel text-2xl sm:text-3xl text-amber-300 tabular-nums drop-shadow-[2px_2px_0_#000]">
+                    {String(devices.length).padStart(2, "0")}
+                  </div>
+                  <div className="h-2 mc-xp-track overflow-hidden">
+                    <div
+                      className="h-full bg-amber-400 transition-all"
+                      style={{ width: `${devices.length > 0 ? Math.max(8, Math.round((activeDevices / devices.length) * 100)) : 4}%` }}
+                    />
+                  </div>
+                  <div className="font-terminal text-[11px] text-slate-400">{activeDevices} active ESP32s</div>
+                </TekronCard3D>
+              </div>
+
+              {/* 3-Column Command Stage */}
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
+                <TekronCard3D className="p-4 space-y-3 flex flex-col justify-between" intensity={6}>
+                  <div>
+                    <div className="font-terminal text-[11px] uppercase tracking-[0.18em] text-lime-300 border-b-2 border-[#121318] pb-2 mb-3">
+                      // QUICK_COMMANDS.MC
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <button onClick={() => setTab("import")} className="tk-explore-btn p-3 text-left cursor-pointer space-y-1">
+                        <div className="font-pixel text-[9px]">⇪ IMPORT</div>
+                        <div className="font-terminal text-[10px] opacity-90">Excel / CSV</div>
+                      </button>
+                      <button onClick={() => setTab("feeders")} className="mc-amethyst-btn p-3 text-left cursor-pointer space-y-1">
+                        <div className="font-pixel text-[9px]">+ PIN</div>
+                        <div className="font-terminal text-[10px] opacity-90">Tag Desk</div>
+                      </button>
+                      <button onClick={() => setTab("inspection")} className="mc-diamond-btn p-3 text-left cursor-pointer space-y-1">
+                        <div className="font-pixel text-[9px]">✓ INSPECT</div>
+                        <div className="font-terminal text-[10px] opacity-90">Clear Bots</div>
+                      </button>
+                      <a href="/api/admin/backup" className="mc-gold-btn p-3 text-left space-y-1 block">
+                        <div className="font-pixel text-[9px]">⛁ BACKUP</div>
+                        <div className="font-terminal text-[10px] opacity-90">Save JSON</div>
+                      </a>
+                    </div>
+                  </div>
+                  <div className="mc-slot px-3 py-2 flex items-center justify-between font-terminal text-[10px] text-slate-300">
+                    <span>WORLD MAP HOTKEY</span>
+                    <span className="text-amber-300 font-bold">[M]</span>
+                  </div>
+                </TekronCard3D>
+
+                <TekronCard3D className="p-4 flex flex-col justify-between gap-3" intensity={6}>
+                  <div className="space-y-2">
+                    <div className="font-terminal text-[11px] uppercase tracking-[0.18em] text-cyan-300 border-b-2 border-[#121318] pb-2">
+                      // SERVER_LOG.MC
+                    </div>
+                    <div className="mc-slot p-2.5 space-y-1.5 font-terminal text-[11px] max-h-[175px] overflow-y-auto">
+                      <div className="text-lime-300">[OK] Database connected (RLS active)</div>
+                      <div className="text-cyan-300">[INFO] {totalEnroll} enrollments loaded</div>
+                      <div className={activePins > 0 ? "text-lime-300" : "text-amber-300"}>
+                        [{activePins > 0 ? "OK" : "WAIT"}] {activePins} Tag-Feeder PIN(s) active
+                      </div>
+                      <div className={devices.length > 0 ? "text-lime-300" : "text-amber-300"}>
+                        [{devices.length > 0 ? "OK" : "WAIT"}] {devices.length} ESP32 node(s) registered
+                      </div>
+                      {pins.slice(0, 3).map((p) => (
+                        <div key={p.id} className="text-slate-300 truncate">
+                          [PIN] {p.operator_name} — <span className={p.active ? "text-lime-300" : "text-red-400"}>{p.active ? "ONLINE" : "REVOKED"}</span>
+                        </div>
+                      ))}
+                      {totalEnroll === 0 && (
+                        <div className="text-slate-400">[TIP] Upload .xlsx under IMPORT tab to populate arenas.</div>
+                      )}
+                    </div>
+                  </div>
+                  <button onClick={() => setTab("devices")} className="mc-stone-btn w-full py-2 font-pixel text-[8px] text-amber-300 cursor-pointer">
+                    ⌖ OPEN LIVE DEVICE MAP
+                  </button>
+                </TekronCard3D>
+
+                <TekronCoreScene3D
+                  kind="hub"
+                  accentHex="#4ade80"
+                  label="MAIN_CORE_ISLAND.3D"
+                  sublabel="DRAG TO ORBIT"
+                  height={200}
+                />
+              </div>
+
+              {/* 5-Arena Live Biome Breakdown Grid */}
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <div className="font-pixel text-[10px] sm:text-xs text-white drop-shadow-[2px_2px_0_#000]">
+                    ARENA <span className="text-lime-400">BIOMES</span>
+                  </div>
+                  <span className="font-terminal text-[11px] text-slate-400">5 LINKED COMPETITIONS</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                  {ARENAS.map((a) => {
+                    const list = enrollments.filter((e) => e.event_slug === a.slug);
+                    const passed = list.filter((e) => e.inspection === "passed").length;
+                    const checked = list.filter((e) => e.checked_in).length;
+                    const pct = list.length > 0 ? Math.round((passed / list.length) * 100) : 0;
+                    return (
+                      <TekronCard3D key={a.slug} className="overflow-hidden" intensity={10} glowColor={`${a.color}33`}>
+                        <div className="h-1.5 w-full" style={{ backgroundColor: a.color }} />
+                        <div className="p-3.5 space-y-2">
+                          <div className="flex items-center justify-between">
+                            <span className="text-base">{a.icon}</span>
+                            <span className="font-terminal text-[9px]" style={{ color: a.color }}>{a.biome}</span>
+                          </div>
+                          <div className="font-pixel text-[9px] text-white leading-snug">{a.name}</div>
+                          <div className="font-terminal text-[11px] text-slate-300 flex justify-between">
+                            <span>{list.length} teams</span>
+                            <span className="text-lime-300">{passed} ok</span>
+                          </div>
+                          <div className="h-1.5 mc-xp-track overflow-hidden">
+                            <div className="h-full transition-all" style={{ width: `${Math.max(4, pct)}%`, backgroundColor: a.color }} />
+                          </div>
+                          <div className="font-terminal text-[9px] text-slate-400">
+                            GATE IN: {checked} / {list.length}
+                          </div>
+                        </div>
+                      </TekronCard3D>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
 
         {tab === "import" && (
           <section className="rounded-xl border border-slate-800 bg-slate-900 p-6 space-y-4">
