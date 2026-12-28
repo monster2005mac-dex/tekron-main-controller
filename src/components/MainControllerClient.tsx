@@ -5,7 +5,6 @@ import * as XLSX from "xlsx";
 import { PinGate } from "@/components/tekron/PinGate";
 import { PixelGuideWidget } from "@/components/tekron/PixelGuideWidget";
 import { TekronCard3D } from "@/components/tekron/TekronCard3D";
-import { TekronCoreScene3D } from "@/components/tekron/TekronCoreScene3D";
 import { GameHudShell } from "@/components/tekron/GameHudShell";
 
 type Tab = "overview" | "import" | "feeders" | "inspection" | "devices" | "backups";
@@ -408,8 +407,8 @@ export function MainControllerClient({ initialAuthenticated }: { initialAuthenti
                 </TekronCard3D>
               </div>
 
-              {/* 3-Column Command Stage */}
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
+              {/* 2-Column Command Stage */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
                 <TekronCard3D className="p-4 flex flex-col justify-between" intensity={6}>
                   <div>
                     <div className="font-terminal text-[11px] uppercase tracking-[0.18em] text-lime-300 border-b-2 border-[#121318] pb-2 mb-3">
@@ -467,14 +466,6 @@ export function MainControllerClient({ initialAuthenticated }: { initialAuthenti
                     </div>
                   </button>
                 </TekronCard3D>
-
-                <TekronCoreScene3D
-                  kind="hub"
-                  accentHex="#4ade80"
-                  label="MAIN_CORE_ISLAND.3D"
-                  sublabel="DRAG TO ORBIT"
-                  height={200}
-                />
               </div>
 
               {/* 5-Arena Live Biome Breakdown Grid */}
