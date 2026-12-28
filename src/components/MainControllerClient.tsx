@@ -624,27 +624,27 @@ export function MainControllerClient({ initialAuthenticated }: { initialAuthenti
                 </div>
               )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <input
                   value={opName}
                   onChange={(e) => setOpName(e.target.value)}
-                  placeholder="Holder name (e.g. Desk A)"
+                  placeholder="Holder name (Desk A)"
                   className="cyber-input px-3 py-2.5 text-sm font-terminal"
                 />
                 <input
                   value={opPin}
                   onChange={(e) => setOpPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                  placeholder="Custom 6-digit (optional)"
-                  className="cyber-input px-3 py-2.5 text-sm font-pixel"
+                  placeholder="6-digit PIN (optional)"
+                  className="cyber-input px-3 py-2.5 text-sm font-terminal tracking-widest"
                 />
                 <input
                   value={opDevice}
                   onChange={(e) => setOpDevice(e.target.value)}
-                  placeholder="Desk device ID (optional)"
+                  placeholder="Device ID (optional)"
                   className="cyber-input px-3 py-2.5 text-sm font-terminal"
                 />
-                <button onClick={handleCreatePin} className="mc-amethyst-btn px-4 py-2.5 font-pixel text-[9px] cursor-pointer">
-                  + ADD HOLDER PIN
+                <button onClick={handleCreatePin} className="mc-amethyst-btn px-4 py-2.5 font-pixel text-[9px] cursor-pointer whitespace-nowrap">
+                  + ADD PIN
                 </button>
               </div>
 
@@ -722,7 +722,7 @@ export function MainControllerClient({ initialAuthenticated }: { initialAuthenti
                   <input
                     value={inspectQuery}
                     onChange={(e) => setInspectQuery(e.target.value)}
-                    placeholder="Search team name or TK3 code..."
+                    placeholder="Search team or TK3 code..."
                     className="cyber-input flex-1 min-w-[200px] px-3 py-2 text-sm font-terminal"
                   />
                   <div className="flex flex-wrap gap-1.5">
