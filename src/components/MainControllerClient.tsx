@@ -63,6 +63,10 @@ export function MainControllerClient({ initialAuthenticated }: { initialAuthenti
   const [restoreJson, setRestoreJson] = useState("");
   const [restoreReport, setRestoreReport] = useState<Record<string, unknown> | null>(null);
 
+  // Inspection desk search & event filter
+  const [inspectQuery, setInspectQuery] = useState("");
+  const [inspectEvent, setInspectEvent] = useState("all");
+
   const loadAll = useCallback(async () => {
     const [pRes, iRes, dRes] = await Promise.all([
       fetch("/api/admin/branch-pins"),
@@ -499,228 +503,380 @@ export function MainControllerClient({ initialAuthenticated }: { initialAuthenti
         })()}
 
         {tab === "import" && (
-          <section className="rounded-xl border border-slate-800 bg-slate-900 p-6 space-y-4">
-            <h2 className="text-lg font-bold">Excel / CSV Bulk Team Import</h2>
-            <p className="text-sm text-slate-400">
-              Expected columns: <code>team_name</code>, <code>leader_name</code>, <code>leader_email</code>, <code>leader_phone</code>, <code>event_slugs</code> (comma-separated: <code>robo-soccer,line-follower</code>), optional <code>team_code</code> &amp; <code>college</code>.
-            </p>
-            <input
-              type="file"
-              accept=".xlsx,.xls,.csv"
-              onChange={(e) => e.target.files?.[0] && handleFileSelect(e.target.files[0])}
-              className="block w-full text-sm text-slate-300 file:mr-4 file:rounded-lg file:border-0 file:bg-blue-600 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-blue-500"
-            />
-            {importRows.length > 0 && (
-              <div className="flex gap-3">
-                <button onClick={() => runImport(true)} className="rounded-lg border border-amber-500/40 bg-amber-500/15 px-4 py-2 text-sm font-semibold text-amber-300">
-                  Dry-Run Preview ({importRows.length} rows)
-                </button>
-                <button onClick={() => runImport(false)} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500">
-                  Commit Import (Auto Pre-Backup)
-                </button>
+          <section className="mc-panel overflow-hidden">
+            <div className="mc-grass-strip" />
+            <div className="p-5 sm:p-6 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#121318] pb-3">
+                <div>
+                  <div className="font-terminal text-[10px] uppercase tracking-[0.2em] text-lime-300">// BULK_INTAKE.MC</div>
+                  <h2 className="font-pixel text-sm sm:text-base text-white mt-1">EXCEL / CSV TEAM IMPORT</h2>
+                </div>
+                <span className="mc-slot px-3 py-1 font-terminal text-[11px] text-amber-300">
+                  AUTO PRE-IMPORT BACKUP
+                </span>
               </div>
-            )}
-            {importReport && (
-              <pre className="rounded-lg bg-slate-950 p-4 text-xs text-slate-300 overflow-x-auto">
-                {JSON.stringify(importReport, null, 2)}
-              </pre>
-            )}
+
+              <div className="flex flex-wrap gap-2">
+                {["team_name", "leader_name", "leader_email", "leader_phone", "event_slugs", "team_code (opt)", "college (opt)"].map((col) => (
+                  <span key={col} className="mc-slot px-2.5 py-1 font-terminal text-[11px] text-cyan-300">
+                    {col}
+                  </span>
+                ))}
+              </div>
+
+              <label className="block mc-slot border-dashed p-6 text-center cursor-pointer hover:border-lime-400 transition">
+                <div className="font-pixel text-[10px] text-lime-300">⇪ SELECT .XLSX / .XLS / .CSV FILE</div>
+                <div className="font-terminal text-xs text-slate-400 mt-1">
+                  {importRows.length > 0 ? `Loaded: ${importFile} (${importRows.length} rows)` : "Example event_slugs: robo-soccer,line-follower"}
+                </div>
+                <input
+                  type="file"
+                  accept=".xlsx,.xls,.csv"
+                  onChange={(e) => e.target.files?.[0] && handleFileSelect(e.target.files[0])}
+                  className="hidden"
+                />
+              </label>
+
+              {importRows.length > 0 && (
+                <>
+                  <div className="flex flex-wrap gap-3">
+                    <button onClick={() => runImport(true)} className="mc-gold-btn px-4 py-2.5 font-pixel text-[9px] cursor-pointer">
+                      DRY-RUN PREVIEW ({importRows.length})
+                    </button>
+                    <button onClick={() => runImport(false)} className="tk-explore-btn px-5 py-2.5 font-pixel text-[9px] cursor-pointer">
+                      ✓ COMMIT IMPORT
+                    </button>
+                  </div>
+                  <div className="mc-slot overflow-x-auto">
+                    <table className="w-full text-left font-terminal text-xs">
+                      <thead className="bg-[#1b1d24] text-lime-300 border-b border-[#3f4450]">
+                        <tr>
+                          <th className="px-3 py-2">Team</th>
+                          <th className="px-3 py-2">Leader</th>
+                          <th className="px-3 py-2">Events</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {importRows.slice(0, 5).map((r, i) => (
+                          <tr key={i} className="border-t border-[#2c303a]">
+                            <td className="px-3 py-2 text-white">{String(r.team_name ?? "")}</td>
+                            <td className="px-3 py-2 text-slate-300">{String(r.leader_name ?? "")}</td>
+                            <td className="px-3 py-2 text-cyan-300">{Array.isArray(r.event_slugs) ? r.event_slugs.join(", ") : ""}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
+
+              {importReport && (
+                <pre className="mc-slot p-4 font-terminal text-xs text-lime-200 overflow-x-auto">
+                  {JSON.stringify(importReport, null, 2)}
+                </pre>
+              )}
+            </div>
           </section>
         )}
 
         {tab === "feeders" && (
-          <section className="rounded-xl border border-slate-800 bg-slate-900 p-6 space-y-5">
-            <h2 className="text-lg font-bold">Tag-Feeder Branch Holders &amp; 6-Digit PINs</h2>
-            {createdPinBanner && (
-              <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4 text-sm">
-                <div className="font-bold text-emerald-300">Share this 6-digit PIN once (not stored in plain text):</div>
-                <div className="mt-1 font-mono text-xl text-white">
-                  {createdPinBanner.name} &rarr; <span className="tracking-widest font-bold">{createdPinBanner.pin}</span>
+          <section className="mc-panel overflow-hidden">
+            <div className="h-1.5 w-full bg-purple-500" />
+            <div className="p-5 sm:p-6 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#121318] pb-3">
+                <div>
+                  <div className="font-terminal text-[10px] uppercase tracking-[0.2em] text-purple-300">// TAG_DESK_ACCESS.MC</div>
+                  <h2 className="font-pixel text-sm sm:text-base text-white mt-1">TAG-FEEDER HOLDER PINS</h2>
+                </div>
+                <span className="mc-slot px-3 py-1 font-terminal text-[11px] text-lime-300">
+                  {pins.filter((p) => p.active).length} ACTIVE
+                </span>
+              </div>
+
+              {createdPinBanner && (
+                <div className="mc-slot border-l-4 border-l-lime-400 p-4 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div className="font-pixel text-[9px] text-lime-300">NEW ONE-TIME 6-DIGIT PIN (SAVE NOW)</div>
+                    <div className="mt-1.5 font-terminal text-base text-white">
+                      {createdPinBanner.name} &rarr;{" "}
+                      <span className="font-pixel text-lg text-amber-300 tracking-[0.2em]">{createdPinBanner.pin}</span>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => navigator.clipboard?.writeText(createdPinBanner.pin)}
+                    className="mc-stone-btn px-3 py-2 font-pixel text-[8px] text-white cursor-pointer"
+                  >
+                    COPY PIN
+                  </button>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <input
+                  value={opName}
+                  onChange={(e) => setOpName(e.target.value)}
+                  placeholder="Holder name (e.g. Desk A)"
+                  className="cyber-input px-3 py-2.5 text-sm font-terminal"
+                />
+                <input
+                  value={opPin}
+                  onChange={(e) => setOpPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                  placeholder="Custom 6-digit (optional)"
+                  className="cyber-input px-3 py-2.5 text-sm font-pixel"
+                />
+                <input
+                  value={opDevice}
+                  onChange={(e) => setOpDevice(e.target.value)}
+                  placeholder="Desk device ID (optional)"
+                  className="cyber-input px-3 py-2.5 text-sm font-terminal"
+                />
+                <button onClick={handleCreatePin} className="mc-amethyst-btn px-4 py-2.5 font-pixel text-[9px] cursor-pointer">
+                  + ADD HOLDER PIN
+                </button>
+              </div>
+
+              <div className="mc-slot overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-[#1b1d24] font-terminal text-[11px] uppercase tracking-[0.14em] text-purple-300 border-b-2 border-[#0e0f14]">
+                    <tr>
+                      <th className="px-4 py-2.5">Operator</th>
+                      <th className="px-4 py-2.5">Device</th>
+                      <th className="px-4 py-2.5">Status</th>
+                      <th className="px-4 py-2.5">Last Used</th>
+                      <th className="px-4 py-2.5 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {pins.length === 0 ? (
+                      <tr>
+                        <td colSpan={5} className="px-4 py-6 text-center font-terminal text-xs text-slate-400">
+                          No Tag-Feeder PINs created yet. Add one above to unlock parallel NFC desks.
+                        </td>
+                      </tr>
+                    ) : (
+                      pins.map((p) => (
+                        <tr key={p.id} className="border-t border-[#2c303a]">
+                          <td className="px-4 py-2.5 font-display text-xs font-bold text-white">{p.operator_name}</td>
+                          <td className="px-4 py-2.5 font-terminal text-xs text-cyan-300">{p.assigned_device_id ?? "—"}</td>
+                          <td className="px-4 py-2.5">
+                            <span className={`font-pixel text-[8px] px-2 py-1 border ${p.active ? "border-lime-400/60 bg-lime-950/60 text-lime-300" : "border-red-400/60 bg-red-950/60 text-red-300"}`}>
+                              {p.active ? "ACTIVE" : "REVOKED"}
+                            </span>
+                          </td>
+                          <td className="px-4 py-2.5 font-terminal text-xs text-slate-400">
+                            {p.last_used_at ? new Date(p.last_used_at).toLocaleString() : "Never"}
+                          </td>
+                          <td className="px-4 py-2.5 text-right">
+                            <button
+                              onClick={() => togglePin(p)}
+                              className={`mc-stone-btn px-3 py-1.5 font-pixel text-[8px] cursor-pointer ${p.active ? "text-red-300" : "text-lime-300"}`}
+                            >
+                              {p.active ? "REVOKE" : "RESTORE"}
+                            </button>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {tab === "inspection" && (() => {
+          const q = inspectQuery.trim().toLowerCase();
+          const filtered = enrollments.filter((e) => {
+            const matchEvent = inspectEvent === "all" || e.event_slug === inspectEvent;
+            const matchQ = !q || e.team_name.toLowerCase().includes(q) || e.team_code.toLowerCase().includes(q);
+            return matchEvent && matchQ;
+          });
+          return (
+            <section className="mc-panel overflow-hidden">
+              <div className="h-1.5 w-full bg-cyan-400" />
+              <div className="p-5 sm:p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#121318] pb-3">
+                  <div>
+                    <div className="font-terminal text-[10px] uppercase tracking-[0.2em] text-cyan-300">// TECH_INSPECTION.MC</div>
+                    <h2 className="font-pixel text-sm sm:text-base text-white mt-1">INSPECTION DESK</h2>
+                  </div>
+                  <span className="mc-slot px-3 py-1 font-terminal text-[11px] text-lime-300">
+                    {filtered.length} SHOWN
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap gap-3 items-center">
+                  <input
+                    value={inspectQuery}
+                    onChange={(e) => setInspectQuery(e.target.value)}
+                    placeholder="Search team name or TK3 code..."
+                    className="cyber-input flex-1 min-w-[200px] px-3 py-2 text-sm font-terminal"
+                  />
+                  <div className="flex flex-wrap gap-1.5">
+                    {["all", "robo-soccer", "line-follower", "drone-havoc", "throttle-x", "hardware-hack"].map((slug) => (
+                      <button
+                        key={slug}
+                        onClick={() => setInspectEvent(slug)}
+                        className={`px-2.5 py-1.5 font-pixel text-[8px] uppercase cursor-pointer ${
+                          inspectEvent === slug ? "tk-explore-btn" : "mc-stone-btn text-slate-200"
+                        }`}
+                      >
+                        {slug === "all" ? "ALL" : slug.split("-")[0]}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="mc-slot overflow-x-auto">
+                  <table className="w-full text-left text-sm">
+                    <thead className="bg-[#1b1d24] font-terminal text-[11px] uppercase tracking-[0.14em] text-cyan-300 border-b-2 border-[#0e0f14]">
+                      <tr>
+                        <th className="px-4 py-2.5">Team</th>
+                        <th className="px-4 py-2.5">Event</th>
+                        <th className="px-4 py-2.5">Status</th>
+                        <th className="px-4 py-2.5 text-right">Clearance</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filtered.length === 0 ? (
+                        <tr>
+                          <td colSpan={4} className="px-4 py-6 text-center font-terminal text-xs text-slate-400">
+                            No matching teams found.
+                          </td>
+                        </tr>
+                      ) : (
+                        filtered.map((e) => (
+                          <tr key={e.enrollment_id} className="border-t border-[#2c303a]">
+                            <td className="px-4 py-2.5">
+                              <span className="font-display text-xs font-bold text-white">{e.team_name}</span>{" "}
+                              <span className="font-terminal text-xs text-cyan-300">{e.team_code}</span>
+                            </td>
+                            <td className="px-4 py-2.5 font-terminal text-xs text-slate-300 uppercase">{e.event_slug}</td>
+                            <td className="px-4 py-2.5">
+                              <span className={`font-pixel text-[8px] uppercase ${e.inspection === "passed" ? "text-lime-300" : e.inspection === "failed" ? "text-red-400" : "text-amber-300"}`}>
+                                {e.inspection}
+                              </span>
+                            </td>
+                            <td className="px-4 py-2.5 text-right space-x-1.5 whitespace-nowrap">
+                              <button onClick={() => setInspection(e.enrollment_id, "passed")} className="tk-explore-btn px-2.5 py-1 font-pixel text-[8px] cursor-pointer">PASS</button>
+                              <button onClick={() => setInspection(e.enrollment_id, "failed")} className="mc-stone-btn px-2.5 py-1 font-pixel text-[8px] text-red-300 cursor-pointer">FAIL</button>
+                              <button onClick={() => setInspection(e.enrollment_id, "pending")} className="mc-stone-btn px-2.5 py-1 font-pixel text-[8px] text-amber-300 cursor-pointer">WAIT</button>
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
                 </div>
               </div>
-            )}
-            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-              <input
-                value={opName}
-                onChange={(e) => setOpName(e.target.value)}
-                placeholder="Holder name (e.g. Desk A - Riya)"
-                className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm"
-              />
-              <input
-                value={opPin}
-                onChange={(e) => setOpPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                placeholder="Custom 6-digit PIN (optional)"
-                className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm font-mono"
-              />
-              <input
-                value={opDevice}
-                onChange={(e) => setOpDevice(e.target.value)}
-                placeholder="Desk device ID (optional)"
-                className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm font-mono"
-              />
-              <button onClick={handleCreatePin} className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-500">
-                + Add Holder PIN
-              </button>
-            </div>
-            <div className="overflow-x-auto rounded-lg border border-slate-800">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-slate-800/80 text-xs uppercase text-slate-400">
-                  <tr>
-                    <th className="px-4 py-2">Operator</th>
-                    <th className="px-4 py-2">Device</th>
-                    <th className="px-4 py-2">Status</th>
-                    <th className="px-4 py-2">Last Used</th>
-                    <th className="px-4 py-2 text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {pins.map((p) => (
-                    <tr key={p.id} className="border-t border-slate-800">
-                      <td className="px-4 py-2.5 font-medium">{p.operator_name}</td>
-                      <td className="px-4 py-2.5 font-mono text-xs text-slate-400">{p.assigned_device_id ?? "—"}</td>
-                      <td className="px-4 py-2.5">
-                        <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${p.active ? "bg-emerald-500/15 text-emerald-400" : "bg-red-500/15 text-red-400"}`}>
-                          {p.active ? "Active" : "Revoked"}
-                        </span>
-                      </td>
-                      <td className="px-4 py-2.5 text-xs text-slate-400">{p.last_used_at ? new Date(p.last_used_at).toLocaleString() : "Never"}</td>
-                      <td className="px-4 py-2.5 text-right">
-                        <button
-                          onClick={() => togglePin(p)}
-                          className={`rounded px-3 py-1 text-xs font-semibold ${p.active ? "bg-red-600/20 text-red-300 hover:bg-red-600/30" : "bg-emerald-600/20 text-emerald-300 hover:bg-emerald-600/30"}`}
-                        >
-                          {p.active ? "Revoke" : "Restore"}
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        )}
-
-        {tab === "inspection" && (
-          <section className="rounded-xl border border-slate-800 bg-slate-900 p-6 space-y-4">
-            <h2 className="text-lg font-bold">Technical Inspection Desk</h2>
-            <div className="overflow-x-auto rounded-lg border border-slate-800">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-slate-800/80 text-xs uppercase text-slate-400">
-                  <tr>
-                    <th className="px-4 py-2">Team</th>
-                    <th className="px-4 py-2">Event</th>
-                    <th className="px-4 py-2">Inspection</th>
-                    <th className="px-4 py-2 text-right">Set Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {enrollments.map((e) => (
-                    <tr key={e.enrollment_id} className="border-t border-slate-800">
-                      <td className="px-4 py-2">
-                        <span className="font-semibold">{e.team_name}</span>{" "}
-                        <span className="font-mono text-xs text-slate-400">{e.team_code}</span>
-                      </td>
-                      <td className="px-4 py-2 font-mono text-xs">{e.event_slug}</td>
-                      <td className="px-4 py-2 uppercase text-xs font-bold">
-                        <span className={e.inspection === "passed" ? "text-emerald-400" : e.inspection === "failed" ? "text-red-400" : "text-amber-400"}>
-                          {e.inspection}
-                        </span>
-                      </td>
-                      <td className="px-4 py-2 text-right space-x-1.5">
-                        <button onClick={() => setInspection(e.enrollment_id, "passed")} className="rounded bg-emerald-600/20 px-2.5 py-1 text-xs text-emerald-300 hover:bg-emerald-600/30">Pass</button>
-                        <button onClick={() => setInspection(e.enrollment_id, "failed")} className="rounded bg-red-600/20 px-2.5 py-1 text-xs text-red-300 hover:bg-red-600/30">Fail</button>
-                        <button onClick={() => setInspection(e.enrollment_id, "pending")} className="rounded bg-slate-700 px-2.5 py-1 text-xs text-slate-200 hover:bg-slate-600">Pending</button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        )}
+            </section>
+          );
+        })()}
 
         {tab === "devices" && (
-          <section className="rounded-xl border border-slate-800 bg-slate-900 p-6 space-y-4">
-            <h2 className="text-lg font-bold">Live Device Tracker (Google Maps)</h2>
-            <p className="text-sm text-slate-400">
-              No GPS modules needed — click <strong>Pin My MacBook Location</strong> to save browser coordinates for any device in <code>iot_devices</code>.
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {devices.length === 0 && (
-                <div className="text-sm text-slate-400">No devices seeded yet. Use <code>node tekron-infra/scripts/hash-pin.mjs device ...</code></div>
-              )}
-              {devices.map((d) => (
-                <div key={d.device_id} className="rounded-xl border border-slate-800 bg-slate-950 p-4 space-y-2">
-                  <div className="flex justify-between items-center">
-                    <span className="font-mono font-bold text-white">{d.device_id}</span>
-                    <span className="rounded bg-slate-800 px-2 py-0.5 text-xs text-slate-300">{d.role}</span>
+          <section className="mc-panel overflow-hidden">
+            <div className="h-1.5 w-full bg-amber-400" />
+            <div className="p-5 sm:p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#121318] pb-3">
+                <div>
+                  <div className="font-terminal text-[10px] uppercase tracking-[0.2em] text-amber-300">// DEVICE_TRACKER.MC</div>
+                  <h2 className="font-pixel text-sm sm:text-base text-white mt-1">LIVE DEVICE MAP</h2>
+                </div>
+                <span className="mc-slot px-3 py-1 font-terminal text-[11px] text-amber-300">
+                  {devices.length} NODES
+                </span>
+              </div>
+              <p className="font-terminal text-xs text-slate-300">
+                No GPS modules needed — click <strong>PIN MACBOOK LOCATION</strong> to save browser coordinates for any ESP32 node.
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {devices.length === 0 && (
+                  <div className="mc-slot p-4 font-terminal text-xs text-slate-400">
+                    No devices seeded yet. Use <code>node tekron-infra/scripts/hash-pin.mjs device ...</code>
                   </div>
-                  <div className="text-xs text-slate-400">
-                    Event: <code>{d.event_slug ?? "desk"}</code> &bull; Coords:{" "}
-                    {d.lat !== null && d.lng !== null ? `${d.lat.toFixed(5)}, ${d.lng.toFixed(5)}` : "Not pinned"}
-                  </div>
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    <button onClick={() => pinMyMacBookLocation(d.device_id)} className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-500">
-                      Pin My MacBook Location
-                    </button>
-                    {d.lat !== null && d.lng !== null && (
-                      <a
-                        href={`https://www.google.com/maps/dir/?api=1&destination=${d.lat},${d.lng}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
-                      >
-                        Open Directions &nearr;
-                      </a>
+                )}
+                {devices.map((d) => (
+                  <div key={d.device_id} className="mc-slot p-4 space-y-3">
+                    <div className="flex justify-between items-center">
+                      <span className="font-pixel text-[10px] text-white">{d.device_id}</span>
+                      <span className="border border-cyan-400/50 bg-cyan-950/50 px-2 py-0.5 font-terminal text-[10px] text-cyan-300 uppercase">
+                        {d.role}
+                      </span>
+                    </div>
+                    <div className="font-terminal text-xs text-slate-300">
+                      ARENA: <span className="text-lime-300">{d.event_slug ?? "desk"}</span> &bull;{" "}
+                      {d.lat !== null && d.lng !== null ? `${d.lat.toFixed(5)}, ${d.lng.toFixed(5)}` : "Not pinned"}
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <button onClick={() => pinMyMacBookLocation(d.device_id)} className="mc-diamond-btn px-3 py-2 font-pixel text-[8px] cursor-pointer">
+                        ⌖ PIN MACBOOK LOCATION
+                      </button>
+                      {d.lat !== null && d.lng !== null && (
+                        <a
+                          href={`https://www.google.com/maps/dir/?api=1&destination=${d.lat},${d.lng}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="mc-stone-btn px-3 py-2 font-pixel text-[8px] text-amber-300"
+                        >
+                          DIRECTIONS ↗
+                        </a>
+                      )}
+                    </div>
+                    {d.lat !== null && d.lng !== null && mapsKey && (
+                      <iframe
+                        title={`Map ${d.device_id}`}
+                        className="mt-2 h-40 w-full border-2 border-[#121318]"
+                        src={`https://www.google.com/maps/embed/v1/place?key=${mapsKey}&q=${d.lat},${d.lng}&zoom=18`}
+                      />
                     )}
                   </div>
-                  {d.lat !== null && d.lng !== null && mapsKey && (
-                    <iframe
-                      title={`Map ${d.device_id}`}
-                      className="mt-2 h-40 w-full rounded-lg border border-slate-800"
-                      src={`https://www.google.com/maps/embed/v1/place?key=${mapsKey}&q=${d.lat},${d.lng}&zoom=18`}
-                    />
-                  )}
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </section>
         )}
 
         {tab === "backups" && (
-          <section className="rounded-xl border border-slate-800 bg-slate-900 p-6 space-y-5">
-            <div>
-              <h2 className="text-lg font-bold">Backup &amp; Disaster Recovery</h2>
-              <p className="text-sm text-slate-400">One-click full JSON snapshot (checksummed, no plain-text PINs) plus verified dry-run restore.</p>
-            </div>
-            <a
-              href="/api/admin/backup"
-              className="inline-flex rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-500"
-            >
-              Download Full Backup (.json)
-            </a>
-            <div className="space-y-2 border-t border-slate-800 pt-4">
-              <label className="text-xs font-semibold uppercase text-slate-400">Paste Backup JSON for Dry-Run / Restore</label>
-              <textarea
-                rows={6}
-                value={restoreJson}
-                onChange={(e) => setRestoreJson(e.target.value)}
-                placeholder='{"exported_at": "...", "data": { ... }}'
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 p-3 font-mono text-xs text-slate-200"
-              />
-              <div className="flex gap-3">
-                <button onClick={() => runRestore(true)} className="rounded-lg border border-amber-500/40 bg-amber-500/15 px-4 py-2 text-sm font-semibold text-amber-300">
-                  Dry-Run Restore
-                </button>
-                <button onClick={() => runRestore(false)} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500">
-                  Execute Restore
-                </button>
+          <section className="mc-panel overflow-hidden">
+            <div className="h-1.5 w-full bg-amber-500" />
+            <div className="p-5 sm:p-6 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#121318] pb-3">
+                <div>
+                  <div className="font-terminal text-[10px] uppercase tracking-[0.2em] text-amber-300">// DISASTER_RECOVERY.MC</div>
+                  <h2 className="font-pixel text-sm sm:text-base text-white mt-1">BACKUP &amp; RESTORE</h2>
+                </div>
+                <a href="/api/admin/backup" className="mc-gold-btn px-4 py-2 font-pixel text-[9px]">
+                  ⛁ DOWNLOAD JSON
+                </a>
               </div>
-              {restoreReport && (
-                <pre className="rounded-lg bg-slate-950 p-4 text-xs text-slate-300 overflow-x-auto">
-                  {JSON.stringify(restoreReport, null, 2)}
-                </pre>
-              )}
+              <p className="font-terminal text-xs text-slate-300">
+                One-click full checksummed snapshot (zero plain-text PINs) plus safe dry-run restore preview.
+              </p>
+              <div className="space-y-3">
+                <label className="block font-pixel text-[9px] text-cyan-300 uppercase">
+                  PASTE BACKUP JSON FOR DRY-RUN / RESTORE
+                </label>
+                <textarea
+                  rows={6}
+                  value={restoreJson}
+                  onChange={(e) => setRestoreJson(e.target.value)}
+                  placeholder='{"exported_at": "...", "data": { ... }}'
+                  className="cyber-input w-full p-3 font-terminal text-xs"
+                />
+                <div className="flex flex-wrap gap-3">
+                  <button onClick={() => runRestore(true)} className="mc-diamond-btn px-4 py-2.5 font-pixel text-[9px] cursor-pointer">
+                    DRY-RUN RESTORE
+                  </button>
+                  <button onClick={() => runRestore(false)} className="tk-explore-btn px-4 py-2.5 font-pixel text-[9px] cursor-pointer">
+                    EXECUTE RESTORE
+                  </button>
+                </div>
+                {restoreReport && (
+                  <pre className="mc-slot p-4 font-terminal text-xs text-lime-200 overflow-x-auto">
+                    {JSON.stringify(restoreReport, null, 2)}
+                  </pre>
+                )}
+              </div>
             </div>
           </section>
         )}
