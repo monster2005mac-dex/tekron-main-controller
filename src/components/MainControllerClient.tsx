@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import * as XLSX from "xlsx";
 import { PinGate } from "@/components/tekron/PinGate";
 import { PixelGuideWidget } from "@/components/tekron/PixelGuideWidget";
@@ -49,9 +49,18 @@ export function MainControllerClient({ initialAuthenticated }: { initialAuthenti
   const [notice, setNotice] = useState<string | null>(null);
 
   // Import state
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [importFile, setImportFile] = useState("sheet.xlsx");
   const [importRows, setImportRows] = useState<Record<string, unknown>[]>([]);
   const [importReport, setImportReport] = useState<Record<string, unknown> | null>(null);
+
+  function clearImportFile() {
+    setImportFile("sheet.xlsx");
+    setImportRows([]);
+    setImportReport(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+    setNotice("Excel file removed.");
+  }
 
   // Branch PIN create state
   const [opName, setOpName] = useState("");
@@ -539,6 +548,7 @@ export function MainControllerClient({ initialAuthenticated }: { initialAuthenti
                   {importRows.length > 0 ? `Loaded: ${importFile} (${importRows.length} rows)` : "Example event_slugs: robo-soccer,line-follower"}
                 </div>
                 <input
+                  ref={fileInputRef}
                   type="file"
                   accept=".xlsx,.xls,.csv"
                   onChange={(e) => e.target.files?.[0] && handleFileSelect(e.target.files[0])}
@@ -548,12 +558,15 @@ export function MainControllerClient({ initialAuthenticated }: { initialAuthenti
 
               {importRows.length > 0 && (
                 <>
-                  <div className="flex flex-wrap gap-3">
+                  <div className="flex flex-wrap items-center gap-3">
                     <button onClick={() => runImport(true)} className="mc-gold-btn px-4 py-2.5 font-pixel text-[9px] cursor-pointer">
                       DRY-RUN PREVIEW ({importRows.length})
                     </button>
                     <button onClick={() => runImport(false)} className="tk-explore-btn px-5 py-2.5 font-pixel text-[9px] cursor-pointer">
                       ✓ COMMIT IMPORT
+                    </button>
+                    <button onClick={clearImportFile} className="mc-stone-btn px-4 py-2.5 font-pixel text-[9px] text-red-300 cursor-pointer">
+                      × REMOVE FILE
                     </button>
                   </div>
                   <div className="mc-slot overflow-x-auto">
